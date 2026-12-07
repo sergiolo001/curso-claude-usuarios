@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cuestionario de uso responsable</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap"><img src="../assets/logo.png" alt="iQuattro Capacitación"><a class="back" href="../">← Volver al curso</a></div></header>
+<main class="wrap">
+  <section>
+    <div class="kicker">Sesión 1 · En clase</div>
+    <h1>Cuestionario de uso responsable</h1>
+    <p class="lead">6 situaciones de tu trabajo. Elige qué harías: al responder verás si acertaste y por qué.</p>
+  </section>
+  <section id="app"></section>
+</main>
+<script src="../assets/config.js"></script>
+<script src="../assets/common.js"></script>
+<script>
+const PREGUNTAS = [
+  { q: 'Necesitas calcular el aguinaldo de tu equipo y tienes una planilla con nombres, carnets de identidad y sueldos. ¿Qué haces antes de usar Claude?',
+    o: ['La subo tal cual: Claude es seguro y lo necesito rápido.', 'Quito los carnets y reemplazo los nombres por códigos antes de subirla.', 'Le pido a un compañero que la suba desde su cuenta.', 'La subo desde el celular, que es más privado.'],
+    a: 1, e: 'Es información roja del semáforo: datos personales y sueldos individuales. Si necesitas la ayuda de Claude, anonimiza (códigos en lugar de nombres, sin carnets) o pídele solo la fórmula o el método de cálculo.' },
+  { q: 'Claude te responde citando un número de decreto, un artículo y una fecha exacta. ¿Qué haces?',
+    o: ['Lo copio en mi informe: si es tan preciso, debe ser correcto.', 'Le pregunto a Claude si está seguro y, si dice que sí, lo uso.', 'Lo verifico en la fuente oficial antes de usarlo.', 'Lo descarto: la IA siempre inventa las normas.'],
+    a: 2, e: 'Los números de normas, artículos y fechas son donde más ocurren las alucinaciones. Preguntarle a Claude "¿estás seguro?" no basta: hay que contrastar con la fuente oficial. Tampoco es cierto que siempre invente: muchas veces acierta, pero tú verificas.' },
+  { q: '¿Cuál de estas tareas corresponde a "solo yo", es decir, no se le delega a Claude?',
+    o: ['Redactar un recordatorio de pago a un proveedor.', 'Resumir el reporte mensual de capacitaciones.', 'Aprobar un pago excepcional fuera de plazo.', 'Armar un borrador de convocatoria a un taller.'],
+    a: 2, e: 'Aprobar un pago excepcional requiere tu criterio, tu firma y tu responsabilidad. Las otras tres son buenos candidatos para delegar o trabajar con Claude, siempre revisando el resultado.' },
+  { q: 'Enviaste a gerencia un informe hecho con ayuda de Claude y tenía un error en una cifra. ¿De quién es la responsabilidad?',
+    o: ['De Claude, porque él generó la cifra.', 'De Anthropic, la empresa que creó Claude.', 'Tuya, porque lo enviaste con tu nombre.', 'Compartida en partes iguales entre tú y Claude.'],
+    a: 2, e: 'Tú firmas, tú respondes. La IA es una herramienta: la responsabilidad de revisar y de lo que se envía es de quien lo firma. Por eso la verificación es parte del trabajo.' },
+  { q: 'Según el semáforo de datos, ¿cuál de estas consultas es "verde" (la puedes hacer sin problema)?',
+    o: ['"Revisa esta planilla con los sueldos de mi equipo."', '"Dame un modelo de política de vacaciones para una institución financiera."', '"Estos son los datos bancarios de nuestros proveedores, ordénalos."', '"Analiza el historial médico de este trabajador para su baja."'],
+    a: 1, e: 'Pedir un modelo genérico, sin datos de la empresa ni de personas, es verde. Sueldos individuales, cuentas bancarias y datos de salud son rojo: no se comparten.' },
+  { q: '¿Por qué Claude puede "alucinar", es decir, dar una respuesta falsa con total seguridad?',
+    o: ['Porque tiene errores de programación que Anthropic aún no corrige.', 'Porque genera la respuesta más probable en lugar de consultarla en una fuente.', 'Porque en la cuenta gratuita responde con menos cuidado.', 'Porque copia información de páginas web poco confiables.'],
+    a: 1, e: 'Claude genera texto prediciendo lo más probable. Por eso puede sonar muy seguro y aun así equivocarse, sobre todo en datos precisos. No depende del plan que uses.' },
+];
+
+const app = document.getElementById('app');
+const est = UTIL.estado('cuestionario');
+if (!est.abierta) UTIL.bloqueo(app, est); else UTIL.identidad(app, iniciar);
+
+function iniciar(al) {
+  let i = 0, aciertos = 0; const resp = [];
+  const t0 = Date.now();
+  render();
+  function render() {
+    const p = PREGUNTAS[i];
+    app.innerHTML = `<div class="card">
+      <div class="row" style="justify-content:space-between"><span class="kicker" style="margin:0">Pregunta ${i + 1} de ${PREGUNTAS.length}</span><span class="muted">${UTIL.esc(al.nombre)}</span></div>
+      <div class="progress"><div style="width:${(i / PREGUNTAS.length) * 100}%"></div></div>
+      <h3>${p.q}</h3>
+      <div class="options">${p.o.map((o, k) => `<button class="opt" data-k="${k}"><b>${'ABCD'[k]}.</b> <span>${o}</span></button>`).join('')}</div>
+      <div id="fb"></div></div>`;
+    app.querySelectorAll('.opt').forEach(b => b.onclick = () => elegir(+b.dataset.k));
+  }
+  function elegir(k) {
+    const p = PREGUNTAS[i]; const ok = k === p.a;
+    if (ok) aciertos++;
+    resp.push('ABCD'[k] + (ok ? '✓' : '✗'));
+    app.querySelectorAll('.opt').forEach((b, j) => { b.disabled = true; if (j === p.a) b.classList.add('right'); else if (j === k) b.classList.add('wrong'); });
+    app.querySelector('#fb').innerHTML = `<div class="feedback ${ok ? 'ok' : 'bad'}"><b>${ok ? '¡Correcto!' : 'No es la mejor opción.'}</b> ${p.e}</div>
+      <div style="margin-top:16px"><button class="btn" id="next">${i < PREGUNTAS.length - 1 ? 'Siguiente' : 'Ver mi resultado'}</button></div>`;
+    app.querySelector('#next').onclick = () => { i++; if (i < PREGUNTAS.length) render(); else fin(); };
+  }
+  async function fin() {
+    const nota = Math.round((aciertos / PREGUNTAS.length) * 100);
+    app.innerHTML = `<div class="card dark"><div class="kicker" style="color:var(--clay)">Tu resultado</div>
+      <div class="big">${aciertos}/${PREGUNTAS.length}</div><p>Nota: <b>${nota} de 100</b></p>
+      <p id="envio" class="muted" style="color:#CFC5B5">Registrando tu nota…</p>
+      <a class="btn" href="../${UTIL.preview ? '?preview=1' : ''}">Volver al curso</a></div>`;
+    const r = await UTIL.enviar('cuestionario', { nombre: al.nombre, cargo: al.cargo, aciertos, total: PREGUNTAS.length, nota, respuestas: resp.join(' '), segundos: Math.round((Date.now() - t0) / 1000) });
+    app.querySelector('#envio').textContent = r.ok ? 'Tu nota quedó registrada.' : 'Muestra esta pantalla al instructor: tu nota no se pudo registrar automáticamente.';
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude para Usuarios · Actividades</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap"><img src="assets/logo.png" alt="iQuattro Capacitación"><span class="muted" style="font-size:14px">Curso virtual · diciembre 2026</span></div></header>
+<main class="wrap">
+  <section>
+    <div class="kicker">Página de actividades</div>
+    <h1>Claude para Usuarios</h1>
+    <p class="lead">Aquí encuentras las actividades de cada sesión. Cada una se habilita en su momento.</p>
+  </section>
+
+  <section>
+    <h2>Sesión 1 · Lunes 7 de diciembre</h2>
+    <p class="muted" style="margin-top:0">Fundamentos y uso responsable de la IA</p>
+    <div class="grid" id="s1"></div>
+  </section>
+
+  <section>
+    <h2>Próximas sesiones</h2>
+    <div class="grid" id="prox"></div>
+  </section>
+</main>
+<footer><div class="wrap">Claude para Usuarios · Ing. Sergio Alcázar Antequera · Las notas se registran automáticamente al completar cada actividad.</div></footer>
+<script src="assets/config.js"></script>
+<script src="assets/common.js"></script>
+<script>
+  const acts = [
+    { id: 'alucinacion', href: 'alucinacion/', t: 'Detecta la alucinación', d: 'Encuentra los errores en una guía escrita por la IA sobre aguinaldo, vacaciones e impuestos. Con ranking del grupo.', when: 'En clase' },
+    { id: 'cuestionario', href: 'cuestionario/', t: 'Cuestionario de uso responsable', d: '6 situaciones de tu trabajo: ¿qué harías?', when: 'En clase' },
+    { id: 'diagnostico', href: 'diagnostico/', t: 'Diagnóstico: ¿en qué me ayuda Claude?', d: 'Descubre dónde Claude te ahorra más tiempo y llévate un prompt para personalizarlo.', when: 'Tarea para la sesión 2' },
+  ];
+  const q = UTIL.preview ? '?preview=1' : '';
+  document.getElementById('s1').innerHTML = acts.map(a => {
+    const e = UTIL.estado(a.id);
+    const tag = e.abierta ? '<span class="tag open">Disponible</span>' : `<span class="tag lock">${e.motivo === 'pronto' ? 'Se habilita el ' + UTIL.fmt(e.fecha) : 'Cerrada'}</span>`;
+    return `<div class="card ${a.id === 'diagnostico' ? 'dark' : ''}">
+      <div class="row" style="justify-content:space-between"><span class="kicker" style="margin:0;${a.id === 'diagnostico' ? 'color:var(--clay)' : ''}">${a.when}</span>${tag}</div>
+      <h3 style="margin-top:10px">${a.t}</h3><p style="margin-top:0">${a.d}</p>
+      ${e.abierta ? `<a class="btn" href="${a.href}${q}">Entrar</a>` : ''}</div>`;
+  }).join('');
+  document.getElementById('prox').innerHTML = CURSO.proximas.map(p =>
+    `<div class="card"><span class="tag lock">Próximamente</span><h3 style="margin-top:10px">Sesión ${p.sesion}</h3><p style="margin:0">${p.fecha}<br><span class="muted">${p.titulo}</span></p></div>`).join('');
+</script>
+</body>
+</html>

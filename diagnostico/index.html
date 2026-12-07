@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diagnóstico: ¿en qué me ayuda Claude?</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .q { background: var(--white); border-radius: var(--radius); padding: 20px 22px; margin-bottom: 14px; }
+  .q h3 { font-size: 19px; margin: 0 0 2px; }
+  .q .sub { color: var(--stone); font-size: 15px; margin: 0; }
+  .q .row2 { margin-top: 12px; }
+  .q .row2 b { font-size: 15px; }
+  .opp { border-radius: var(--radius); padding: 20px; }
+  .opp .n { font-family: var(--serif); font-size: 40px; line-height: 1; }
+  .free { font-size: 12px; font-weight: bold; padding: 2px 8px; border-radius: 999px; background: var(--sage); color: var(--cream); white-space: nowrap; }
+  .paid { font-size: 12px; font-weight: bold; padding: 2px 8px; border-radius: 999px; background: var(--stone); color: var(--cream); white-space: nowrap; }
+  ul.feat { padding-left: 0; list-style: none; margin: 0; }
+  ul.feat li { padding: 10px 0; border-bottom: 1px solid #DDD3C4; display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+  .stepnum { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--clay); color: var(--white); font-weight: bold; margin-right: 8px; }
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><img src="../assets/logo.png" alt="iQuattro Capacitación"><a class="back" href="../">← Volver al curso</a></div></header>
+<main class="wrap">
+  <section>
+    <div class="kicker">Sesión 1 · Tarea para la sesión 2</div>
+    <h1>Diagnóstico: ¿en qué me ayuda Claude?</h1>
+    <p class="lead">Cuéntanos cómo es tu trabajo. Al final recibirás tus oportunidades con Claude y un prompt para empezar a personalizarlo.</p>
+    <p class="notice">No hay respuestas correctas ni incorrectas: responde según tu mes típico. Toma unos 10 minutos. <b>No escribas datos de personas ni de la empresa.</b></p>
+  </section>
+  <section id="app"></section>
+</main>
+<script src="../assets/config.js"></script>
+<script src="../assets/common.js"></script>
+<script>
+const TIEMPO = [['Menos de 1 hora', .75], ['1 a 3 horas', 2], ['Más de 3 horas', 4]];
+const CATS = {
+  presentaciones: { nombre: 'Presentaciones', icon: '📊',
+    q: '¿Cuántas presentaciones preparas al mes?', sub: 'Para gerencia, directorio, capacitaciones o reuniones.',
+    f: [['Ninguna', 0], ['1 a 2', 1.5], ['3 a 5', 4], ['6 o más', 8]], t: '¿Cuánto te toma cada una?', ahorro: .4,
+    que: 'Claude arma la estructura y el contenido de tus presentaciones a partir de un documento, tus datos o una idea, y las exporta a PowerPoint.',
+    fun: [['Crear presentaciones (Slides) y exportarlas a PowerPoint', 1], ['Office Agents: de un Excel a una presentación', 0]],
+    prompt: 'Con base en este documento [adjunto], arma una presentación de 8 diapositivas para gerencia: un mensaje por diapositiva, cifras clave destacadas y una diapositiva final de recomendaciones.' },
+  reuniones: { nombre: 'Reuniones, actas y seguimiento', icon: '🗓️',
+    q: '¿Cuántas reuniones tienes a la semana?', sub: '', f: [['0 a 2', 1], ['3 a 5', 4], ['6 a 10', 8], ['Más de 10', 12]],
+    t2: '¿Tomas actas o haces el seguimiento de acuerdos?', f2: [['No', 0], ['A veces', .5], ['Siempre', 1]], ahorro: .5,
+    que: 'Pegas tus notas o la transcripción y Claude te devuelve el acta con temas tratados, acuerdos y una tabla de tareas con responsable y plazo.',
+    fun: [['Actas a partir de notas o transcripciones', 1], ['Claude Meetings (toma notas en la reunión)', 0]],
+    prompt: 'Estas son mis notas de la reunión [pegar notas, sin datos sensibles]. Redacta un acta con: temas tratados, acuerdos y una tabla de tareas con responsable y plazo.' },
+  correos: { nombre: 'Correos y mensajes', icon: '✉️',
+    q: '¿Cuántos correos o mensajes de trabajo redactas al día?', sub: 'Solo los que escribes, no los que lees.',
+    f: [['Menos de 5', 3], ['5 a 15', 10], ['15 a 30', 22], ['Más de 30', 35]], ahorro: .3,
+    que: 'Claude redacta borradores y respuestas con tu tono, ajusta la formalidad y resume hilos largos antes de responder.',
+    fun: [['Estilos personalizados para escribir como tú', 1], ['Resumir hilos largos de correo antes de responder', 1]],
+    prompt: 'Redacta un correo cordial y breve para [destinatario] sobre [tema]. Tono: [formal/cercano]. Incluye un asunto y un cierre con la acción que espero.' },
+  excel: { nombre: 'Análisis de datos en Excel', icon: '📈',
+    q: '¿Cuántas veces al mes analizas datos o haces gráficos en Excel?', sub: 'Revisar planillas, cruzar datos, armar tablas o gráficos.',
+    f: [['Nunca', 0], ['1 a 3', 2], ['4 a 10', 7], ['Más de 10', 14]], t: '¿Cuánto te toma cada análisis?', ahorro: .3,
+    que: 'Subes una planilla (anonimizada) y Claude detecta inconsistencias, resume tendencias, propone fórmulas y crea gráficos.',
+    fun: [['Análisis de archivos Excel y gráficos', 1], ['Claude Sheets: hojas de cálculo con fórmulas', 0]],
+    prompt: 'Analiza esta planilla [adjunta, con nombres reemplazados por códigos]. Detecta duplicados, datos faltantes o valores atípicos, resume en 5 puntos lo más importante y propone un gráfico.' },
+  informes: { nombre: 'Informes y reportes', icon: '📝',
+    q: '¿Cuántos informes o reportes elaboras al mes?', sub: 'Mensuales, de gestión, de cierre, de capacitación, etc.',
+    f: [['Ninguno', 0], ['1 a 2', 1.5], ['3 a 5', 4], ['6 o más', 8]], t: '¿Cuánto te toma cada uno?', ahorro: .35,
+    que: 'Claude convierte tus datos y notas en un informe o resumen ejecutivo con el formato de tu área, y lo exporta a Word o PDF.',
+    fun: [['Crear documentos (Docs) y exportarlos a Word o PDF', 1], ['Proyectos con tu plantilla de informe', 1]],
+    prompt: 'Con estos datos [pegar o adjuntar], redacta el informe mensual de [área]: resumen ejecutivo de 5 líneas, resultados principales en tabla, alertas y próximos pasos.' },
+  normativa: { nombre: 'Revisión de normativa y documentos', icon: '⚖️',
+    q: '¿Con qué frecuencia revisas normativa, políticas, reglamentos o contratos?', sub: 'Laboral, tributaria o interna.',
+    f: [['Casi nunca', 0], ['Una vez al mes', 1], ['Cada semana', 4.3], ['Todos los días', 21]], ahorro: .3,
+    que: 'Claude resume normas largas, compara versiones de un documento y responde preguntas sobre su contenido. Siempre verificando en la fuente oficial.',
+    fun: [['Búsqueda web con fuentes', 1], ['Análisis y comparación de documentos PDF', 1]],
+    prompt: 'Resume esta norma [adjunta] en una tabla: qué cambia, a quién aplica, plazos y obligaciones. Cita el artículo de cada punto para que pueda verificarlo.' },
+  redaccion: { nombre: 'Redacción de documentos', icon: '🖋️',
+    q: '¿Cuántos documentos redactas al mes?', sub: 'Políticas, comunicados, descripciones de cargo, notas, procedimientos.',
+    f: [['Ninguno', 0], ['1 a 3', 2], ['4 a 10', 7], ['Más de 10', 14]], ahorro: .4,
+    que: 'Claude prepara borradores con la estructura y el tono correctos; tú aportas el criterio y los datos reales.',
+    fun: [['Proyectos con instrucciones y documentos de referencia', 1], ['Crear documentos (Docs)', 1]],
+    prompt: 'Redacta un borrador de [política / comunicado / descripción de cargo] para una institución financiera, con [puntos clave]. Usa un tono [formal] y deja entre corchetes los datos que debo completar.' },
+};
+const ORDEN = ['presentaciones', 'reuniones', 'correos', 'excel', 'informes', 'normativa', 'redaccion'];
+const EXTRA = [
+  { id: 'pesada', q: '¿Qué tarea es la que más tiempo te quita o más te cansa?', opts: ORDEN.map(k => [CATS[k].nombre, k]) },
+  { id: 'tono', q: '¿Cómo prefieres que te respondan?', opts: [['Formal', 'formal'], ['Cercano', 'cercano'], ['Directo, al grano', 'directo']] },
+  { id: 'formato', q: '¿En qué formato lees mejor la información?', opts: [['Viñetas', 'viñetas'], ['Párrafos', 'párrafos'], ['Tablas', 'tablas']] },
+  { id: 'extension', q: '¿Respuestas breves o detalladas?', opts: [['Breves', 'breves'], ['Detalladas', 'detalladas']] },
+  { id: 'excelnivel', q: '¿Cuál es tu nivel de Excel?', opts: [['Básico', 'básico'], ['Intermedio', 'intermedio'], ['Avanzado', 'avanzado']] },
+  { id: 'usoia', q: '¿Cuánto usas IA hoy en tu trabajo?', opts: [['Nunca', 'nunca'], ['A veces', 'a veces'], ['Con frecuencia', 'con frecuencia']] },
+];
+const HERR = ['Word', 'Excel', 'PowerPoint', 'Outlook', 'Teams', 'Google Drive', 'Sistema de RR. HH.', 'Sistema contable'];
+
+const app = document.getElementById('app');
+const est = UTIL.estado('diagnostico');
+if (!est.abierta) UTIL.bloqueo(app, est); else UTIL.identidad(app, iniciar);
+
+function chips(name, opts, multi) {
+  return `<div class="chips" data-name="${name}" data-multi="${multi ? 1 : 0}">${opts.map(([l, v]) => `<button type="button" class="chip" data-v="${v}">${l}</button>`).join('')}</div>`;
+}
+function iniciar(al) {
+  const R = {}; // respuestas
+  let html = '';
+  ORDEN.forEach((k, i) => {
+    const c = CATS[k];
+    html += `<div class="q"><h3>${i + 1}. ${c.q}</h3>${c.sub ? `<p class="sub">${c.sub}</p>` : ''}
+      ${chips(k + '_f', c.f.map(([l], j) => [l, j]))}
+      ${c.t ? `<div class="row2" data-dep="${k}"><b>${c.t}</b>${chips(k + '_t', TIEMPO.map(([l], j) => [l, j]))}</div>` : ''}
+      ${c.t2 ? `<div class="row2"><b>${c.t2}</b>${chips(k + '_t2', c.f2.map(([l], j) => [l, j]))}</div>` : ''}</div>`;
+  });
+  html += `<div class="q"><h3>8. ¿Qué herramientas usas en tu día a día?</h3><p class="sub">Puedes elegir varias.</p>${chips('herr', HERR.map(h => [h, h]), true)}</div>`;
+  EXTRA.forEach((e, i) => { html += `<div class="q"><h3>${i + 9}. ${e.q}</h3>${chips(e.id, e.opts)}</div>`; });
+  app.innerHTML = `<div class="progress"><div id="pg"></div></div>${html}
+    <div class="row"><button class="btn" id="go">Ver mi diagnóstico</button><span id="falta" class="muted"></span></div>`;
+
+  app.querySelectorAll('.chips').forEach(g => g.addEventListener('click', ev => {
+    const b = ev.target.closest('.chip'); if (!b) return;
+    const name = g.dataset.name;
+    if (g.dataset.multi === '1') { b.classList.toggle('sel'); R[name] = [...g.querySelectorAll('.sel')].map(x => x.dataset.v); }
+    else { g.querySelectorAll('.chip').forEach(x => x.classList.remove('sel')); b.classList.add('sel'); R[name] = b.dataset.v; }
+    progreso();
+  }));
+  function requeridas() {
+    const req = [];
+    ORDEN.forEach(k => { req.push(k + '_f'); const c = CATS[k]; if (c.t && R[k + '_f'] !== undefined && +R[k + '_f'] > 0) req.push(k + '_t'); if (c.t2) req.push(k + '_t2'); });
+    EXTRA.forEach(e => req.push(e.id));
+    return req;
+  }
+  function progreso() {
+    const req = requeridas(); const ok = req.filter(r => R[r] !== undefined).length;
+    app.querySelector('#pg').style.width = (ok / req.length * 100) + '%';
+    ORDEN.forEach(k => { const d = app.querySelector(`[data-dep="${k}"]`); if (d) d.classList.toggle('hidden', R[k + '_f'] !== undefined && +R[k + '_f'] === 0); });
+    return req.length - ok;
+  }
+  app.querySelector('#go').onclick = () => {
+    const faltan = progreso();
+    if (faltan > 0) { app.querySelector('#falta').textContent = `Te faltan ${faltan} respuestas.`; return; }
+    resultado(al, R);
+  };
+}
+
+function calcular(R) {
+  const horas = {};
+  ORDEN.forEach(k => {
+    const c = CATS[k]; const fv = c.f[+R[k + '_f']][1];
+    let h = 0;
+    if (k === 'reuniones') h = fv * 4.3 * (.5 * c.f2[+R[k + '_t2']][1] + .25); // actas + preparación
+    else if (k === 'correos') h = fv * 21 * (5 / 60);
+    else if (k === 'normativa') h = fv * .75;
+    else if (k === 'redaccion') h = fv * 1.5;
+    else h = fv * (fv > 0 ? TIEMPO[+R[k + '_t']][1] : 0);
+    let ah = h * c.ahorro;
+    if (R.pesada === k) ah *= 1.3;
+    horas[k] = { dedicadas: h, ahorro: ah };
+  });
+  const top = [...ORDEN].sort((a, b) => horas[b].ahorro - horas[a].ahorro).filter(k => horas[k].ahorro > 0).slice(0, 3);
+  const total = ORDEN.reduce((s, k) => s + horas[k].ahorro, 0);
+  return { horas, top, total };
+}
+
+function textoPrompt(al, R, D) {
+  const lineas = ORDEN.map(k => {
+    const c = CATS[k]; let t = `- ${c.nombre}: ${c.f[+R[k + '_f']][0].toLowerCase()}`;
+    if (c.t && +R[k + '_f'] > 0) t += ` (${TIEMPO[+R[k + '_t']][0].toLowerCase()} cada una)`;
+    if (c.t2) t += `; actas o seguimiento: ${c.f2[+R[k + '_t2']][0].toLowerCase()}`;
+    return t;
+  }).join('\n');
+  return `Hola, Claude. Estoy en un curso para aprender a usarte en mi trabajo. Este es mi perfil:
+
+- Cargo: ${al.cargo}, en una institución financiera
+- Herramientas que uso: ${(R.herr || []).join(', ') || 'no indiqué'}
+- Uso de IA hasta hoy: ${R.usoia}
+- Nivel de Excel: ${R.excelnivel}
+
+Mi carga de trabajo en un mes típico:
+${lineas}
+
+La tarea que más tiempo me quita: ${CATS[R.pesada].nombre}.
+Mis 3 mayores oportunidades según mi diagnóstico: ${D.top.map(k => CATS[k].nombre).join(', ')}.
+Cómo prefiero las respuestas: tono ${R.tono}, en ${R.formato}, ${R.extension}.
+
+Con esta información:
+1. Redacta mis "preferencias personales" para la configuración de Claude: máximo 120 palabras, en primera persona, listas para copiar y pegar.
+2. Propón el nombre y las instrucciones de un Proyecto de Claude para mi oportunidad número 1.
+3. Dame 3 prompts listos para usar, uno para cada una de mis 3 oportunidades.
+
+Importante: no uses datos personales ni de mi empresa; trabaja con ejemplos genéricos.`;
+}
+
+async function resultado(al, R) {
+  const D = calcular(R);
+  const prompt = textoPrompt(al, R, D);
+  const hrs = Math.round(D.total);
+  const funcs = []; D.top.forEach(k => CATS[k].fun.forEach(f => { if (!funcs.find(x => x[0] === f[0])) funcs.push(f); }));
+  app.innerHTML = `
+  <section><div class="card dark">
+    <div class="kicker" style="color:var(--clay)">Tu diagnóstico · ${UTIL.esc(al.cargo)}</div>
+    <h2>${UTIL.esc(al.nombre.split(' ')[0])}, Claude puede ayudarte sobre todo en:</h2>
+    <div class="row" style="gap:28px;margin-top:10px"><div><div class="big">≈ ${hrs}</div><span>horas al mes que podrías recuperar</span></div>
+    <p style="max-width:430px;color:#CFC5B5;font-size:14px">Estimación orientativa según tus respuestas. El ahorro real depende de cómo uses Claude y de que revises siempre sus resultados.</p></div>
+  </div></section>
+  <section><h2>Tus 3 grandes oportunidades</h2><div class="grid">
+    ${D.top.map((k, i) => `<div class="opp ${i === 0 ? 'card clay' : 'card'}"><div class="n">${i + 1}</div>
+      <h3 style="margin-top:8px">${CATS[k].icon} ${CATS[k].nombre}</h3><p style="margin:0 0 8px">${CATS[k].que}</p>
+      <p style="margin:0;font-size:14px"><b>≈ ${Math.max(1, Math.round(D.horas[k].ahorro))} h/mes</b>${R.pesada === k ? ' · es la tarea que más te cansa' : ''}</p></div>`).join('')}
+  </div></section>
+  <section><h2>Funciones de Claude para ti</h2><div class="card white"><ul class="feat">
+    ${funcs.map(([f, free]) => `<li><span>${f}</span>${free ? '<span class="free">Cuenta gratuita</span>' : '<span class="paid">Planes de pago</span>'}</li>`).join('')}
+  </ul></div></section>
+  <section><h2>Llévalo a Claude</h2>
+    <p><span class="stepnum">1</span><b>Descarga tu diagnóstico</b> para tenerlo guardado.</p>
+    <p><span class="stepnum">2</span><b>Copia este prompt</b>, abre <a href="https://claude.ai" target="_blank" rel="noopener">claude.ai</a> y pégalo en un chat nuevo.</p>
+    <pre class="prompt" id="pr">${UTIL.esc(prompt)}</pre>
+    <div class="row"><button class="btn" id="copy">Copiar prompt</button><button class="btn ghost" id="dl">Descargar mi diagnóstico</button><span id="msg" class="muted"></span></div>
+    <p style="margin-top:18px"><span class="stepnum">3</span><b>Guarda la respuesta de Claude</b> (cópiala en un Word o déjala en ese chat). La usaremos en la sesión 2 para personalizar tu Claude.</p>
+    <p class="notice" id="envio">Registrando tu diagnóstico…</p>
+    <a class="btn" href="../${UTIL.preview ? '?preview=1' : ''}">Volver al curso</a></section>`;
+  app.querySelector('#copy').onclick = async () => {
+    try { await navigator.clipboard.writeText(prompt); app.querySelector('#msg').textContent = '¡Copiado!'; }
+    catch (e) { const r = document.createRange(); r.selectNodeContents(app.querySelector('#pr')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); app.querySelector('#msg').textContent = 'Selecciónalo y cópialo con Ctrl+C.'; }
+  };
+  app.querySelector('#dl').onclick = () => {
+    const md = `# Mi diagnóstico: ¿en qué me ayuda Claude?\n\nNombre: ${al.nombre}\nCargo: ${al.cargo}\n\n## Horas que podría recuperar\n≈ ${hrs} horas al mes (estimación orientativa)\n\n## Mis 3 grandes oportunidades\n${D.top.map((k, i) => `${i + 1}. ${CATS[k].nombre} (≈ ${Math.max(1, Math.round(D.horas[k].ahorro))} h/mes): ${CATS[k].que}\n   Prompt de ejemplo: ${CATS[k].prompt}`).join('\n')}\n\n## Funciones de Claude para mí\n${funcs.map(([f, free]) => `- ${f} (${free ? 'cuenta gratuita' : 'planes de pago'})`).join('\n')}\n\n## Prompt para personalizar Claude\n\n${prompt}\n`;
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([md], { type: 'text/plain;charset=utf-8' }));
+    a.download = 'Mi_diagnostico_Claude.txt'; document.body.appendChild(a); a.click(); a.remove();
+  };
+  const datos = { nombre: al.nombre, cargo: al.cargo, nota: 100, horas_estimadas: hrs, top1: CATS[D.top[0]]?.nombre || '', top2: CATS[D.top[1]]?.nombre || '', top3: CATS[D.top[2]]?.nombre || '', tarea_pesada: CATS[R.pesada].nombre, herramientas: (R.herr || []).join(', '), tono: R.tono, formato: R.formato, extension: R.extension, excel: R.excelnivel, uso_ia: R.usoia };
+  ORDEN.forEach(k => { const c = CATS[k]; datos[k] = c.f[+R[k + '_f']][0] + (c.t && +R[k + '_f'] > 0 ? ' · ' + TIEMPO[+R[k + '_t']][0] : '') + (c.t2 ? ' · actas: ' + c.f2[+R[k + '_t2']][0] : ''); });
+  const r = await UTIL.enviar('diagnostico', datos);
+  app.querySelector('#envio').textContent = r.ok ? 'Tu diagnóstico quedó registrado. ¡Nos vemos en la sesión 2!' : 'Tu diagnóstico no se pudo registrar automáticamente: descárgalo y tráelo a la sesión 2.';
+}
+</script>
+</body>
+</html>

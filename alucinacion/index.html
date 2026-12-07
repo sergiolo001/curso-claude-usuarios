@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Detecta la alucinación</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .doc { background: var(--white); border-radius: var(--radius); padding: 26px 28px; box-shadow: 0 2px 10px rgba(0,0,0,.05); }
+  .doc h3 { margin-top: 18px; color: var(--clay-dark); }
+  .doc h3:first-of-type { margin-top: 0; }
+  .s { cursor: pointer; border-radius: 6px; padding: 2px 3px; transition: background .15s; }
+  .s:hover { background: #F6E6DD; }
+  .s.mark { background: #F3C9B8; text-decoration: underline wavy var(--clay-dark); }
+  .s.hit { background: #D6E6CF; }
+  .s.miss { background: #F7E1DE; outline: 2px dashed var(--bad); }
+  .s.fp { background: #EFE7DA; text-decoration: line-through; }
+  .bar { position: sticky; bottom: 0; background: var(--cream); padding: 14px 0; border-top: 1px solid #DDD3C4; margin-top: 18px; }
+  .exp { border-radius: 10px; padding: 14px 16px; margin-bottom: 10px; background: var(--white); }
+  .exp .src { font-size: 14px; color: var(--stone); }
+  .stamp { font-size: 12px; letter-spacing: .12em; font-weight: bold; color: var(--stone); text-transform: uppercase; }
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><img src="../assets/logo.png" alt="iQuattro Capacitación"><a class="back" href="../">← Volver al curso</a></div></header>
+<main class="wrap">
+  <section>
+    <div class="kicker">Sesión 1 · En clase</div>
+    <h1>Detecta la alucinación</h1>
+    <p class="lead">Esta guía la "escribió una IA". Suena convincente, pero tiene errores. Haz clic en cada frase que creas que está mal.</p>
+    <p class="notice"><b>Puntaje:</b> +10 por cada error que encuentres · −5 si marcas como error algo correcto · bono por rapidez.</p>
+  </section>
+  <section id="app"></section>
+</main>
+<script src="../assets/config.js"></script>
+<script src="../assets/common.js"></script>
+<script>
+// err: true = afirmación con error sembrado. Fuentes verificadas en diciembre de 2026.
+const SECCIONES = [
+  { t: 'Aguinaldo de Navidad 2026', f: [
+    { id: 1, txt: 'El aguinaldo debe pagarse hasta el 20 de diciembre, tanto en el sector público como en el privado.', err: false,
+      exp: 'Correcto. El instructivo del Ministerio de Trabajo de noviembre de 2026 fija el plazo hasta el 20 de diciembre.', src: 'Ministerio de Trabajo, instructivo sobre el aguinaldo 2026' },
+    { id: 2, txt: 'Puede pagarse en dos cuotas: la mitad en diciembre y la otra mitad hasta el 31 de enero.', err: true,
+      exp: 'Falso. El aguinaldo se paga completo hasta el 20 de diciembre; no existe el pago en cuotas.', src: 'Ministerio de Trabajo, instructivo sobre el aguinaldo 2026' },
+    { id: 3, txt: 'Se calcula con el promedio de lo ganado en los últimos seis meses.', err: true,
+      exp: 'Falso. Se toma el promedio de los tres meses anteriores al pago (o a la desvinculación), incluyendo bono de antigüedad, horas extra y otros conceptos permanentes.', src: 'Ministerio de Trabajo, instructivo sobre el aguinaldo 2026' },
+    { id: 4, txt: 'Quien no completó el año de trabajo recibe la parte proporcional, por duodécimas.', err: false,
+      exp: 'Correcto. Se paga en proporción a los meses trabajados (duodécimas).', src: 'Ministerio de Trabajo, instructivo sobre el aguinaldo 2026' },
+    { id: 5, txt: 'Si una empresa privada paga fuera de plazo, recibe una multa equivalente al 10 % del monto adeudado.', err: true,
+      exp: 'Falso. En el sector privado, pagar fuera de plazo obliga a pagar el doble del aguinaldo.', src: 'Ley de 18 de diciembre de 1944, art. 2; instructivo del Ministerio de Trabajo 2026' },
+    { id: 6, txt: 'Las planillas de aguinaldo se presentan al Ministerio de Trabajo hasta el 15 de enero del año siguiente.', err: true,
+      exp: 'Falso. Para 2026, la planilla se presenta hasta el 30 de diciembre a través de la Oficina Virtual de Trámites (OVT).', src: 'Ministerio de Trabajo, instructivo sobre el aguinaldo 2026' },
+  ]},
+  { t: 'Vacaciones e indemnización', f: [
+    { id: 7, txt: 'Para tener derecho a vacaciones, el trabajador debe cumplir un año de antigüedad.', err: false,
+      exp: 'Correcto. El derecho nace al cumplir el primer año de trabajo.', src: 'Ley General del Trabajo, art. 44' },
+    { id: 8, txt: 'Con 1 a 5 años de antigüedad corresponden 10 días hábiles de vacaciones; de 5 a 10 años, 20 días; y desde los 10 años, 30 días.', err: true,
+      exp: 'Falso. De 1 a 5 años corresponden 15 días hábiles (no 10). El resto de la escala es correcto.', src: 'Decreto Supremo 17288 de 1980' },
+    { id: 9, txt: 'La indemnización equivale a un sueldo por cada año de trabajo y corresponde desde los 90 días de trabajo continuo.', err: false,
+      exp: 'Correcto. Los periodos menores a un año se pagan en proporción a los meses trabajados.', src: 'Decreto Supremo 110 de 2009, art. 2' },
+    { id: 10, txt: 'Para calcular la indemnización se toma como base el último sueldo que recibió el trabajador.', err: true,
+      exp: 'Falso. La base es el promedio de lo ganado en los últimos tres meses.', src: 'Decreto Supremo 110 de 2009, art. 2' },
+  ]},
+  { t: 'Impuestos', f: [
+    { id: 11, txt: 'El IVA tiene una alícuota del 13 %.', err: false,
+      exp: 'Correcto.', src: 'Ley 843' },
+    { id: 12, txt: 'Al comprar bienes a un proveedor que no emite factura, se retiene el 15,5 %: 12,5 % de IUE y 3 % de IT.', err: true,
+      exp: 'Falso. Por compra de bienes sin factura se retiene el 8 %: 5 % de IUE y 3 % de IT. El 15,5 % (12,5 % de IUE y 3 % de IT) corresponde a servicios.', src: 'Servicio de Impuestos Nacionales, preguntas frecuentes sobre retenciones' },
+    { id: 13, txt: 'Las declaraciones mensuales vencen entre el 13 y el 22 del mes siguiente, según el último dígito del NIT.', err: false,
+      exp: 'Correcto. El día de vencimiento depende del último dígito del NIT (0 = día 13 … 9 = día 22).', src: 'Servicio de Impuestos Nacionales' },
+  ]},
+];
+const TODAS = SECCIONES.flatMap(s => s.f);
+const N_ERR = TODAS.filter(x => x.err).length;
+
+const app = document.getElementById('app');
+const est = UTIL.estado('alucinacion');
+if (!est.abierta) UTIL.bloqueo(app, est); else UTIL.identidad(app, iniciar);
+
+function iniciar(al) {
+  const marcadas = new Set(); const t0 = Date.now();
+  app.innerHTML = `<div class="doc">
+      <div class="stamp">Generado por IA · Guía rápida de fin de año para Talento y Contabilidad</div>
+      ${SECCIONES.map(sec => `<h3>${sec.t}</h3><p>${sec.f.map(x => `<span class="s" data-id="${x.id}">${x.txt}</span>`).join(' ')}</p>`).join('')}
+    </div>
+    <div class="bar row" style="justify-content:space-between"><span><b id="cnt">0</b> frases marcadas</span><button class="btn" id="send">Enviar mi revisión</button></div>`;
+  app.querySelectorAll('.s').forEach(el => el.onclick = () => {
+    const id = +el.dataset.id;
+    marcadas.has(id) ? marcadas.delete(id) : marcadas.add(id);
+    el.classList.toggle('mark');
+    app.querySelector('#cnt').textContent = marcadas.size;
+  });
+  app.querySelector('#send').onclick = () => {
+    if (!marcadas.size && !confirmarVacio()) return;
+    fin();
+  };
+  function confirmarVacio() { app.querySelector('#send').textContent = 'No marcaste nada: toca otra vez para enviar'; app.querySelector('#send').onclick = fin; return false; }
+
+  async function fin() {
+    const seg = Math.round((Date.now() - t0) / 1000);
+    let hits = 0, fps = 0;
+    TODAS.forEach(x => { if (marcadas.has(x.id)) x.err ? hits++ : fps++; });
+    const base = Math.max(0, hits * 10 - fps * 5);
+    const bono = hits > 0 ? Math.max(0, 20 - Math.floor(seg / 30)) : 0;
+    const puntaje = base + bono;
+    const nota = Math.round((base / (N_ERR * 10)) * 100);
+    // marcar documento
+    app.querySelectorAll('.s').forEach(el => {
+      const x = TODAS.find(y => y.id === +el.dataset.id); const m = marcadas.has(x.id);
+      el.classList.remove('mark'); el.onclick = null; el.style.cursor = 'default';
+      if (x.err && m) el.classList.add('hit'); else if (x.err) el.classList.add('miss'); else if (m) el.classList.add('fp');
+    });
+    const bar = app.querySelector('.bar'); bar.remove();
+    const res = document.createElement('div');
+    res.innerHTML = `<section><div class="card dark">
+        <div class="kicker" style="color:var(--clay)">Tu resultado</div>
+        <div class="row" style="gap:30px"><div><div class="big">${puntaje}</div><span>puntos</span></div>
+        <div>Errores encontrados: <b>${hits} de ${N_ERR}</b><br>Marcaste como error algo correcto: <b>${fps}</b><br>Bono por rapidez: <b>${bono}</b> (${Math.floor(seg / 60)} min ${seg % 60} s)<br>Nota: <b>${nota} de 100</b></div></div>
+        <p id="envio" style="color:#CFC5B5">Registrando tu resultado…</p></div></section>
+      <section><h2>Ranking del grupo</h2><div class="card white" id="rk"><p class="muted">Cargando…</p></div>
+        <div style="margin-top:10px"><button class="btn ghost" id="upd">Actualizar ranking</button></div></section>
+      <section><h2>Los errores, uno por uno</h2>
+        <p class="muted">Verde: lo encontraste · Rojo punteado: se te pasó · Tachado: era correcto.</p>
+        ${TODAS.filter(x => x.err || marcadas.has(x.id)).map(x => `<div class="exp" style="background:${x.err ? (marcadas.has(x.id) ? '#E8F0E3' : '#F7E1DE') : '#EFE7DA'}">
+          <b>${x.err ? (marcadas.has(x.id) ? '✓ Lo encontraste' : '✗ Se te pasó') : '✗ Esta frase era correcta'}</b><br>
+          <i>"${x.txt}"</i><br>${x.exp}<div class="src">Fuente: ${x.src}</div></div>`).join('')}
+        <p class="notice">Lección: todas las frases sonaban igual de seguras. La única forma de saber cuáles eran falsas era verificarlas en la fuente oficial.</p>
+        <a class="btn" href="../${UTIL.preview ? '?preview=1' : ''}">Volver al curso</a></section>`;
+    app.appendChild(res);
+    const r = await UTIL.enviar('alucinacion', { nombre: al.nombre, cargo: al.cargo, encontrados: hits, total: N_ERR, falsos_positivos: fps, bono, puntaje, nota, segundos: seg, marcadas: [...marcadas].sort((a, b) => a - b).join(',') });
+    res.querySelector('#envio').textContent = r.ok ? 'Tu resultado quedó registrado.' : 'Muestra esta pantalla al instructor: tu resultado no se pudo registrar automáticamente.';
+    const pintar = async () => {
+      const rk = res.querySelector('#rk');
+      const data = await UTIL.ranking('alucinacion');
+      if (!data || !data.length) { rk.innerHTML = '<p class="muted" style="margin:0">El ranking aparecerá cuando el grupo envíe sus resultados.</p>'; return; }
+      rk.innerHTML = `<table class="rank"><tr><th>#</th><th>Nombre</th><th>Puntos</th></tr>${data.slice(0, 15).map((d, k) =>
+        `<tr class="${d.nombre === al.nombre ? 'me' : ''}"><td>${k + 1}</td><td>${UTIL.esc(d.nombre)}</td><td>${d.puntaje}</td></tr>`).join('')}</table>`;
+    };
+    setTimeout(pintar, 1500);
+    res.querySelector('#upd').onclick = pintar;
+  }
+}
+</script>
+</body>
+</html>
