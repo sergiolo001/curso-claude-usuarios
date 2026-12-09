@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rescata el correo</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .stepnum { display: inline-flex; width: 30px; height: 30px; border-radius: 50%; background: var(--clay); color: var(--white); font-weight: bold; align-items: center; justify-content: center; margin-right: 8px; flex: none; }
+  .paso { display: flex; gap: 6px; align-items: flex-start; margin: 12px 0; }
+  .check { display: flex; gap: 10px; align-items: flex-start; background: var(--white); border-radius: 10px; padding: 10px 14px; margin: 8px 0; cursor: pointer; font-weight: normal; }
+  .check input { margin-top: 5px; width: 18px; height: 18px; accent-color: var(--clay); }
+  textarea { min-height: 130px; resize: vertical; }
+  .hint { font-size: 14px; color: var(--stone); margin-top: 4px; }
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><img src="../assets/logo.png" alt="iQuattro Capacitación"><a class="back" href="../">← Volver al curso</a></div></header>
+<main class="wrap">
+  <section>
+    <div class="kicker">Sesión 2 · Práctica B · En clase</div>
+    <h1>Rescata el correo</h1>
+    <p class="lead">Mejora un prompt pobre en 3 vueltas y entrega tu prompt final.</p>
+  </section>
+  <section id="app"></section>
+</main>
+<script src="../assets/config.js"></script>
+<script src="../assets/config-sesion2.js"></script>
+<script src="../assets/common.js"></script>
+<script>
+const AREAS = {
+  contabilidad: { nom: 'Contabilidad', inicio: 'Escríbele al proveedor que su factura está mal.',
+    ejemplo: 'Soy analista de pagos a proveedores en una institución financiera. Redacta un correo para el proveedor [nombre] avisándole que su factura n.º [número] tiene el NIT equivocado y que no podemos procesar el pago hasta recibir una factura corregida. Tono formal pero cordial. Incluye un asunto, un párrafo breve y una lista con lo que necesitamos. Máximo 120 palabras.' },
+  talento: { nom: 'Cultura y Talento', inicio: 'Avisa al personal de la capacitación.',
+    ejemplo: 'Trabajo en Capacitación y Desarrollo de una institución financiera. Redacta un correo para todo el personal anunciando una capacitación virtual de Excel intermedio el [fecha], de [hora] a [hora], por Teams. Tono cercano. Máximo 100 palabras, con 3 viñetas: qué aprenderán, cuándo es y cómo inscribirse. Incluye un asunto atractivo.' },
+};
+const ELEM = ['Contexto', 'Rol', 'Tarea', 'Ejemplo', 'Formato'];
+const LISTA = ['Correcto: los datos tienen sentido y no inventó nada', 'Completo: responde todo lo que pedí', 'Coherente: no se contradice', 'Adecuado: el tono y el formato sirven para quien lo va a leer', 'Lo firmaría con mi nombre'];
+
+const app = document.getElementById('app');
+const est = UTIL.estado('correo');
+if (!est.abierta) UTIL.bloqueo(app, est); else UTIL.identidad(app, elegirArea);
+
+function palabras(s) { return (s.trim().match(/\S+/g) || []).length; }
+
+function elegirArea(al) {
+  app.innerHTML = `<div class="card white"><h3>¿De qué área eres?</h3><p class="muted" style="margin-top:0">Así te mostramos el punto de partida de tu área.</p>
+    <div class="row"><button class="btn" data-a="contabilidad">Contabilidad</button><button class="btn" data-a="talento">Cultura y Talento</button></div></div>`;
+  app.querySelectorAll('[data-a]').forEach(b => b.onclick = () => trabajar(al, b.dataset.a));
+}
+
+function trabajar(al, area) {
+  const A = AREAS[area], t0 = Date.now();
+  const borr = UTIL.store.get('correo_borrador') || {};
+  app.innerHTML = `
+  <div class="card dark">
+    <div class="kicker" style="color:var(--clay)">Punto de partida · ${A.nom}</div>
+    <h2 style="margin:6px 0 12px">“${A.inicio}”</h2>
+    <button class="btn" id="cp">Copiar</button> <span class="muted" id="cpm" style="color:#CFC5B5"></span>
+  </div>
+  <section class="card">
+    <h3>Las 3 vueltas, en Claude</h3>
+    <div class="paso"><span class="stepnum">1</span><div><b>Pruébalo tal cual.</b> Abre un chat nuevo en Claude, pega el prompt de partida y mira el resultado. Va a salir genérico: es lo esperado.</div></div>
+    <div class="paso"><span class="stepnum">2</span><div><b>Vuelta 1 · Contexto y tarea.</b> Escribe un prompt nuevo que diga quién eres, qué pasó y qué necesitas exactamente.</div></div>
+    <div class="paso"><span class="stepnum">3</span><div><b>Vuelta 2 · Formato y tono.</b> Agrégale extensión máxima, asunto, viñetas y tono (formal o cercano).</div></div>
+    <div class="paso"><span class="stepnum">4</span><div><b>Vuelta 3 · Un ajuste concreto.</b> En el mismo chat, pídele un cambio puntual: “hazlo más corto”, “dame 2 opciones de asunto”…</div></div>
+    <p class="hint">Nada de nombres ni datos reales: usa [corchetes] para los datos.</p>
+  </section>
+  <section class="card white">
+    <h3>Tu entrega</h3>
+    <label for="pf">Tu prompt final (el de la vuelta 2)</label>
+    <textarea id="pf" placeholder="Pega aquí tu prompt mejorado">${UTIL.esc(borr.pf || '')}</textarea>
+    <div class="hint" id="pfw"></div>
+    <label for="aj">¿Qué ajuste pediste en la vuelta 3?</label>
+    <input id="aj" type="text" placeholder="Ejemplo: Hazlo más corto y dame 2 opciones de asunto" value="${UTIL.esc(borr.aj || '')}">
+    <label for="fr">Un fragmento del correo que te dio Claude</label>
+    <textarea id="fr" placeholder="Pega aquí unas líneas del resultado final" style="min-height:100px">${UTIL.esc(borr.fr || '')}</textarea>
+    <label>¿Qué elementos tiene tu prompt final?</label>
+    <div class="chips" id="el">${ELEM.map(e => `<button class="chip" data-e="${e}">${e}</button>`).join('')}</div>
+    <label style="margin-top:18px">Revisa el resultado con la lista de control (D3)</label>
+    ${LISTA.map((l, i) => `<label class="check"><input type="checkbox" data-l="${i}"><span>${l}</span></label>`).join('')}
+    <div style="margin-top:18px" class="row"><button class="btn" id="send">Enviar</button><span class="muted" id="err"></span></div>
+  </section>`;
+  const $ = s => app.querySelector(s);
+  $('#cp').onclick = async () => { try { await navigator.clipboard.writeText(A.inicio); $('#cpm').textContent = '¡Copiado!'; } catch (e) { $('#cpm').textContent = 'Selecciónalo y cópialo a mano.'; } };
+  const els = new Set();
+  app.querySelectorAll('[data-e]').forEach(b => b.onclick = () => { els.has(b.dataset.e) ? els.delete(b.dataset.e) : els.add(b.dataset.e); b.classList.toggle('sel'); });
+  const guardar = () => { UTIL.store.set('correo_borrador', { pf: $('#pf').value, aj: $('#aj').value, fr: $('#fr').value }); $('#pfw').textContent = palabras($('#pf').value) + ' palabras'; };
+  ['#pf', '#aj', '#fr'].forEach(s => $(s).addEventListener('input', guardar)); guardar();
+  $('#send').onclick = async () => {
+    const pf = $('#pf').value.trim(), aj = $('#aj').value.trim(), fr = $('#fr').value.trim();
+    if (palabras(pf) < 20) { $('#err').textContent = 'Tu prompt final parece muy corto: pega el de la vuelta 2 (al menos 20 palabras).'; return; }
+    if (!aj) { $('#err').textContent = 'Cuéntanos qué ajuste pediste en la vuelta 3.'; return; }
+    if (palabras(fr) < 8) { $('#err').textContent = 'Pega unas líneas del correo que te dio Claude.'; return; }
+    const lista = [...app.querySelectorAll('[data-l]')].filter(c => c.checked).map(c => +c.dataset.l);
+    const nota = 100; // por completar; el instructor revisa el prompt en Google Sheets
+    $('#send').disabled = true;
+    const r = await UTIL.enviar('correo', { nombre: al.nombre, cargo: al.cargo, area: A.nom, prompt_final: pf, palabras_prompt: palabras(pf), ajuste_vuelta3: aj, fragmento: fr,
+      elementos: [...els].join(', '), lista_control: lista.length + ' de 5', nota, segundos: Math.round((Date.now() - t0) / 1000) });
+    UTIL.store.set('correo_borrador', null);
+    app.innerHTML = `<div class="card dark"><div class="kicker" style="color:var(--clay)">Entrega recibida</div>
+      <h2>¡Bien, ${UTIL.esc(al.nombre.split(' ')[0])}!</h2>
+      <p>${r.ok ? 'Tu entrega quedó registrada. El instructor revisará tu prompt final.' : 'Muestra esta pantalla al instructor: tu entrega no se pudo registrar automáticamente.'}</p>
+      <a class="btn" href="../${UTIL.preview ? '?preview=1' : ''}">Volver al curso</a></div>
+      <section class="card"><h3>Compara con un ejemplo resuelto</h3>
+      <p class="muted" style="margin-top:0">No hay una única respuesta correcta. Fíjate en qué elementos usa este ejemplo y cuáles usaste tú.</p>
+      <div class="kicker">Tu prompt final</div><pre class="prompt">${UTIL.esc(pf)}</pre>
+      <div class="kicker" style="margin-top:14px">Ejemplo · ${A.nom}</div><pre class="prompt">${UTIL.esc(A.ejemplo)}</pre></section>`;
+    window.scrollTo(0, 0);
+  };
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+// ===================================================================
+// SESIÓN 2 – se suma a config.js (no reemplaza tu URL de Google Sheets)
+// ===================================================================
+(function () {
+  const C = window.CURSO;
+  Object.assign(C.actividades, {
+    prompts:       { abre: '2026-12-09T18:30:00-04:00', cierra: null },
+    correo:        { abre: '2026-12-09T18:30:00-04:00', cierra: null },
+    recursos:      { abre: null, cierra: null },
+    personalizado: { abre: '2026-12-09T20:30:00-04:00', cierra: '2026-12-14T18:30:00-04:00' },
+  });
+  // El diagnóstico queda abierto hasta la sesión 3
+  C.actividades.diagnostico.cierra = '2026-12-14T18:30:00-04:00';
+  C.proximas = [
+    { sesion: 3, fecha: 'Lunes 14 de diciembre', titulo: 'Documentos, datos y entregables' },
+    { sesion: 4, fecha: 'Miércoles 16 de diciembre', titulo: 'Conectores, panorama y cierre' },
+  ];
+})();

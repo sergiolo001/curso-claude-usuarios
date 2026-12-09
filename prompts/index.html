@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>¿Buen o mal prompt?</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .board { display: grid; gap: 16px; grid-template-columns: 1.2fr 1fr 1fr; align-items: start; }
+  @media (max-width: 900px) { .board { grid-template-columns: 1fr; } }
+  .col { background: var(--sand); border-radius: var(--radius); padding: 14px; min-height: 160px; transition: outline .15s; }
+  .col.over { outline: 3px dashed var(--clay); }
+  .col h3 { margin: 0 0 4px; }
+  .col .count { font-size: 14px; color: var(--stone); margin-bottom: 10px; }
+  .col.bueno { background: #E8F0E3; } .col.malo { background: #F7E1DE; }
+  .pcard { background: var(--white); border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; cursor: grab; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+  .pcard:active { cursor: grabbing; }
+  .pcard .num { font-weight: bold; color: var(--clay-dark); font-size: 13px; }
+  .pcard .txt { margin: 4px 0 10px; font-size: 15px; }
+  .pcard .acts { display: flex; gap: 8px; flex-wrap: wrap; }
+  .mini { border: 1.5px solid #CFC5B5; background: var(--white); border-radius: 999px; padding: 6px 12px; font: bold 13px var(--sans); cursor: pointer; color: var(--ink); }
+  .mini.g { border-color: var(--ok); color: var(--ok); } .mini.r { border-color: var(--bad); color: var(--bad); }
+  .falta { margin-top: 10px; font-size: 13px; color: var(--stone); }
+  .falta .chips { margin-top: 6px; } .falta .chip { padding: 5px 11px; font-size: 13px; }
+  .res { border-radius: 10px; padding: 14px 16px; margin-bottom: 10px; background: var(--white); }
+  .res.ok { background: #E8F0E3; } .res.bad { background: #F7E1DE; } .res.mid { background: #FBF1DC; }
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><img src="../assets/logo.png" alt="iQuattro Capacitación"><a class="back" href="../">← Volver al curso</a></div></header>
+<main class="wrap">
+  <section>
+    <div class="kicker">Sesión 2 · Práctica A · En clase</div>
+    <h1>¿Buen o mal prompt?</h1>
+    <p class="lead">Clasifica cada prompt y, en los malos, marca qué les falta.</p>
+  </section>
+  <section id="app"></section>
+</main>
+<script src="../assets/config.js"></script>
+<script src="../assets/config-sesion2.js"></script>
+<script src="../assets/common.js"></script>
+<script>
+const EL = ['contexto', 'rol', 'tarea', 'ejemplo', 'formato'];
+const EL_NOM = { contexto: 'Contexto', rol: 'Rol', tarea: 'Tarea', ejemplo: 'Ejemplo', formato: 'Formato' };
+// bueno: true/false · falta: elementos que el alumno debe marcar en los malos
+const PROMPTS = [
+  { id: 1, t: 'Resume este documento.', bueno: false, falta: ['contexto', 'formato'],
+    e: 'Falta contexto (¿para quién y para qué es el resumen?) y formato (¿qué extensión?, ¿viñetas o párrafo?).' },
+  { id: 2, t: 'Soy analista de pagos a proveedores. Con la planilla adjunta (datos ficticios), haz una tabla con los pagos vencidos: proveedor, monto en Bs y días de atraso, del más atrasado al menos atrasado.', bueno: true,
+    e: 'Tiene contexto (quién lo pide), una tarea clara (tabla de pagos vencidos) y formato (columnas y orden).' },
+  { id: 3, t: 'Hazme un correo para el personal.', bueno: false, falta: ['contexto', 'tarea', 'formato'],
+    e: 'Falta contexto (quién escribe), una tarea clara (¿sobre qué es el correo?) y formato (tono, extensión).' },
+  { id: 4, t: 'Actúa como especialista en selección. Redacta 5 preguntas de entrevista por competencias para Analista de Talento en una institución financiera, enfocadas en trabajo en equipo y orientación al cliente. Indica qué competencia evalúa cada una.', bueno: true,
+    e: 'Tiene rol, contexto (cargo e institución), tarea concreta (5 preguntas) y formato (indicar la competencia de cada una).' },
+  { id: 5, t: 'Escribe un acta.', bueno: false, falta: ['contexto', 'formato'],
+    e: 'Falta contexto (¿de qué reunión?, ¿dónde están las notas?) y formato (¿qué secciones debe tener?).' },
+  { id: 6, t: 'Con estas notas de reunión [pegadas], redacta un acta con temas tratados, acuerdos y una tabla de tareas con responsable y plazo. Si falta un responsable, márcalo como [por definir].', bueno: true,
+    e: 'Le da el material (las notas), una tarea clara, el formato exacto y una regla para no inventar responsables.' },
+  { id: 7, t: 'Explícame el IVA.', bueno: false, falta: ['contexto', 'formato'],
+    e: 'Para tu trabajo le falta contexto (¿para qué lo necesitas?, ¿a quién se lo vas a explicar?) y formato (nivel de detalle, ejemplo). Sin eso, Claude no sabe si hablarle a un contador o a un cliente.' },
+  { id: 8, t: 'Trabajo en Contabilidad de una institución financiera. Explícale a un analista nuevo, en 5 viñetas y sin tecnicismos, cómo se registra una factura de proveedor con crédito fiscal IVA. Usa un ejemplo con montos ficticios en Bs.', bueno: true,
+    e: 'Tiene contexto, audiencia (analista nuevo), formato (5 viñetas, sin tecnicismos) y pide un ejemplo con datos ficticios.' },
+  { id: 9, t: 'Necesito una descripción de cargo. Que sea buena y profesional.', bueno: false, falta: ['contexto', 'formato'],
+    e: 'Falta contexto (¿qué cargo?, ¿qué área?) y formato: "buena y profesional" no le dice a Claude cómo debe ser.' },
+  { id: 10, t: 'Soy Asistente de Talento. Redacta un comunicado de máximo 120 palabras para el personal, recordando que la inscripción a la capacitación de Excel vence el [fecha]. Tono cercano, con un cierre que diga dónde inscribirse. Toma como modelo este comunicado anterior: [pegar].', bueno: true,
+    e: 'Tiene contexto, tarea, formato (120 palabras, tono, cierre) y un ejemplo como modelo.' },
+];
+
+const app = document.getElementById('app');
+const est = UTIL.estado('prompts');
+if (!est.abierta) UTIL.bloqueo(app, est); else UTIL.identidad(app, iniciar);
+
+function iniciar(al) {
+  const t0 = Date.now();
+  const orden = [...PROMPTS].sort(() => Math.random() - 0.5);
+  const st = {}; PROMPTS.forEach(p => st[p.id] = { col: 'pool', falta: new Set() });
+  app.innerHTML = `
+    <div class="notice" style="margin-bottom:16px"><b>${UTIL.esc(al.nombre.split(' ')[0])}</b>, arrastra cada tarjeta a <b>Bueno</b> o <b>Malo</b> (en el celular, usa los botones de la tarjeta). En los malos, marca qué les falta. Pregúntate: ¿Claude tiene lo que necesita para hacerlo bien a la primera?</div>
+    <div class="board">
+      <div class="col" data-col="pool"><h3>Por clasificar</h3><div class="count" id="c-pool"></div><div id="z-pool"></div></div>
+      <div class="col bueno" data-col="bueno"><h3>👍 Bueno</h3><div class="count" id="c-bueno"></div><div id="z-bueno"></div></div>
+      <div class="col malo" data-col="malo"><h3>👎 Malo</h3><div class="count" id="c-malo"></div><div id="z-malo"></div></div>
+    </div>
+    <div class="row" style="margin-top:18px"><button class="btn" id="send" disabled>Enviar</button><span class="muted" id="falt"></span></div>`;
+
+  app.querySelectorAll('.col').forEach(c => {
+    c.addEventListener('dragover', ev => { ev.preventDefault(); c.classList.add('over'); });
+    c.addEventListener('dragleave', () => c.classList.remove('over'));
+    c.addEventListener('drop', ev => { ev.preventDefault(); c.classList.remove('over'); const id = +ev.dataTransfer.getData('text/plain'); if (id) mover(id, c.dataset.col); });
+  });
+  app.querySelector('#send').onclick = fin;
+  render();
+
+  function mover(id, col) { st[id].col = col; if (col !== 'malo') st[id].falta.clear(); render(); }
+  function card(p) {
+    const s = st[p.id];
+    const btns = s.col === 'pool'
+      ? `<button class="mini g" data-a="bueno">👍 Bueno</button><button class="mini r" data-a="malo">👎 Malo</button>`
+      : `<button class="mini" data-a="${s.col === 'bueno' ? 'malo' : 'bueno'}">Mover a ${s.col === 'bueno' ? 'Malo' : 'Bueno'}</button><button class="mini" data-a="pool">Quitar</button>`;
+    const falta = s.col === 'malo' ? `<div class="falta">¿Qué le falta? Marca uno o más:<div class="chips">${EL.map(e => `<button class="chip ${s.falta.has(e) ? 'sel' : ''}" data-f="${e}">${EL_NOM[e]}</button>`).join('')}</div></div>` : '';
+    return `<div class="pcard" draggable="true" data-id="${p.id}"><div class="num">Prompt ${p.id}</div><div class="txt">“${UTIL.esc(p.t)}”</div><div class="acts">${btns}</div>${falta}</div>`;
+  }
+  function render() {
+    ['pool', 'bueno', 'malo'].forEach(col => {
+      const items = orden.filter(p => st[p.id].col === col);
+      app.querySelector('#z-' + col).innerHTML = items.map(card).join('') || `<p class="muted" style="font-size:14px">${col === 'pool' ? '¡Listo! Ya clasificaste todos.' : 'Suelta aquí las tarjetas.'}</p>`;
+      app.querySelector('#c-' + col).textContent = items.length + (items.length === 1 ? ' tarjeta' : ' tarjetas');
+    });
+    app.querySelectorAll('.pcard').forEach(el => {
+      const id = +el.dataset.id;
+      el.addEventListener('dragstart', ev => ev.dataTransfer.setData('text/plain', String(id)));
+      el.querySelectorAll('[data-a]').forEach(b => b.onclick = () => mover(id, b.dataset.a));
+      el.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { const f = st[id].falta; f.has(b.dataset.f) ? f.delete(b.dataset.f) : f.add(b.dataset.f); render(); });
+    });
+    const pend = PROMPTS.filter(p => st[p.id].col === 'pool').length;
+    const sinFalta = PROMPTS.filter(p => st[p.id].col === 'malo' && st[p.id].falta.size === 0).length;
+    app.querySelector('#send').disabled = pend > 0 || sinFalta > 0;
+    app.querySelector('#falt').textContent = pend > 0 ? `Te faltan ${pend} por clasificar.` : sinFalta > 0 ? `Marca qué le falta a ${sinFalta === 1 ? 'la tarjeta' : 'las ' + sinFalta + ' tarjetas'} de "Malo".` : 'Todo listo: puedes enviar.';
+  }
+  async function fin() {
+    let nota = 0, aciertos = 0; const det = [];
+    const res = PROMPTS.map(p => {
+      const s = st[p.id], dijoBueno = s.col === 'bueno', ok = dijoBueno === p.bueno;
+      let pts = 0, extra = '';
+      if (ok) {
+        aciertos++;
+        if (p.bueno) pts = 10;
+        else {
+          const hit = p.falta.filter(f => s.falta.has(f)).length;
+          pts = 6 + (hit === p.falta.length ? 4 : hit > 0 ? 2 : 0);
+          extra = hit === p.falta.length ? 'Identificaste lo que le falta.' : `Le faltaba sobre todo: ${p.falta.map(f => EL_NOM[f].toLowerCase()).join(', ')}.`;
+        }
+      }
+      nota += pts;
+      det.push(`${p.id}:${dijoBueno ? 'B' : 'M'}${ok ? '✓' : '✗'}${!dijoBueno ? '(' + [...s.falta].join(',') + ')' : ''}`);
+      return { p, ok, pts, extra, dijoBueno };
+    });
+    const seg = Math.round((Date.now() - t0) / 1000);
+    app.innerHTML = `<div class="card dark"><div class="kicker" style="color:var(--clay)">Tu resultado</div>
+      <div class="big">${nota}<span style="font-size:28px"> / 100</span></div>
+      <p>Clasificaste bien <b>${aciertos} de ${PROMPTS.length}</b> prompts.</p>
+      <p id="envio" class="muted" style="color:#CFC5B5">Registrando tu nota…</p>
+      <a class="btn" href="../${UTIL.preview ? '?preview=1' : ''}">Volver al curso</a></div>
+      <section><h2>Prompt por prompt</h2>
+      ${res.map(r => `<div class="res ${!r.ok ? 'bad' : r.pts === 10 ? 'ok' : 'mid'}">
+        <b>Prompt ${r.p.id} · Era ${r.p.bueno ? 'bueno' : 'malo'} · ${r.ok ? '✓ Lo clasificaste bien' : '✗ Lo pusiste en ' + (r.dijoBueno ? 'Bueno' : 'Malo')} · ${r.pts} pts</b>
+        <div style="margin:6px 0;font-style:italic">“${UTIL.esc(r.p.t)}”</div>
+        <div>${r.p.e}${r.extra ? ' ' + r.extra : ''}</div></div>`).join('')}
+      </section>`;
+    window.scrollTo(0, 0);
+    const r = await UTIL.enviar('prompts', { nombre: al.nombre, cargo: al.cargo, aciertos, total: PROMPTS.length, nota, puntaje: nota, detalle: det.join(' '), segundos: seg });
+    app.querySelector('#envio').textContent = r.ok ? 'Tu nota quedó registrada.' : 'Muestra esta pantalla al instructor: tu nota no se pudo registrar automáticamente.';
+  }
+}
+</script>
+</body>
+</html>

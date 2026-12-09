@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mi Claude personalizado</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .stepnum { display: inline-flex; width: 34px; height: 34px; border-radius: 50%; background: var(--clay); color: var(--white); font-weight: bold; align-items: center; justify-content: center; margin-right: 10px; flex: none; }
+  .ph { display: flex; align-items: center; margin-bottom: 4px; }
+  .ph h3 { margin: 0; }
+  textarea { min-height: 120px; resize: vertical; }
+  .hint { font-size: 14px; color: var(--stone); margin-top: 4px; }
+  .warn { font-size: 14px; color: var(--warn); margin-top: 4px; }
+  .q3 { display: grid; gap: 10px; }
+  .q3 > div { background: var(--white); border-radius: 10px; padding: 10px 14px; }
+  .q3 .chips { margin-top: 6px; }
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><img src="../assets/logo.png" alt="iQuattro Capacitación"><a class="back" href="../">← Volver al curso</a></div></header>
+<main class="wrap">
+  <section>
+    <div class="kicker">Sesión 2 · Tarea para la sesión 3</div>
+    <h1>Mi Claude personalizado</h1>
+    <p class="lead">Registra cómo dejaste configurado tu Claude y cómo te fue con tu tarea ★.</p>
+  </section>
+  <section id="app"></section>
+</main>
+<script src="../assets/config.js"></script>
+<script src="../assets/config-sesion2.js"></script>
+<script src="../assets/common.js"></script>
+<script>
+const app = document.getElementById('app');
+const est = UTIL.estado('personalizado');
+if (!est.abierta) UTIL.bloqueo(app, est); else UTIL.identidad(app, iniciar);
+
+function palabras(s) { return (String(s || '').trim().match(/\S+/g) || []).length; }
+const KEY = 'personalizado_borrador';
+const EVAL = [
+  ['reglas', '¿Se notan tus reglas de oro? (dejó [corchetes], avisó si le faltaba algo, citó fuentes)'],
+  ['pregunto', '¿Preguntó antes de asumir, o te mostró un plan si la tarea era larga?'],
+  ['tono', '¿El tono y el formato son los que pediste?'],
+];
+const OPC = ['Sí', 'En parte', 'No'];
+
+function iniciar(al) {
+  const t0 = Date.now();
+  const B = UTIL.store.get(KEY) || {};
+  const v = k => UTIL.esc(B[k] || '');
+  app.innerHTML = `
+  <div class="notice" style="margin-bottom:18px"><b>Antes de empezar:</b> ten abierto Claude con tu configuración y tu Proyecto. Lo que escribas aquí se guarda solo en este navegador hasta que lo envíes. Usa datos ficticios: nada de información real de la empresa ni de personas.</div>
+
+  <section class="card">
+    <div class="ph"><span class="stepnum">1</span><h3>Tus preferencias</h3></div>
+    <p class="hint">Claude → tu nombre (abajo a la izquierda) → Configuración → General. Copia lo que quedó guardado: la parte 1 de tu diagnóstico más tus reglas de oro.</p>
+    <label for="pref">Tus preferencias finales</label>
+    <textarea id="pref" placeholder="Pega aquí tus preferencias, con las reglas de oro">${v('pref')}</textarea>
+    <div class="warn hidden" id="pref-w">No vemos tus reglas de oro. Si no las agregaste, cópialas desde la página "Para copiar".</div>
+  </section>
+
+  <section class="card">
+    <div class="ph"><span class="stepnum">2</span><h3>Estilo</h3></div>
+    <p class="hint">Los estilos se están convirtiendo en skills; tu tono ya está en tus preferencias.</p>
+    <label for="estilo">¿Qué pasó con los estilos?</label>
+    <select id="estilo">
+      <option value="">Elige una opción</option>
+      ${['Probé un estilo', 'No me apareció el menú de estilos', 'No usé estilos'].map(o => `<option ${B.estilo === o ? 'selected' : ''}>${o}</option>`).join('')}
+    </select>
+    <input id="estilo_nom" type="text" placeholder="¿Cuál probaste y qué notaste? (opcional)" value="${v('estilo_nom')}" style="margin-top:10px">
+  </section>
+
+  <section class="card">
+    <div class="ph"><span class="stepnum">3</span><h3>Tu Proyecto</h3></div>
+    <label for="pnom">Nombre del Proyecto</label>
+    <input id="pnom" type="text" placeholder="Ejemplo: Correos a proveedores" value="${v('pnom')}">
+    <label for="pins">Instrucciones del Proyecto</label>
+    <textarea id="pins" placeholder="Pega las instrucciones que guardaste en tu Proyecto (parte 2 del diagnóstico + reglas de oro)">${v('pins')}</textarea>
+  </section>
+
+  <section class="card">
+    <div class="ph"><span class="stepnum">4</span><h3>La prueba con tu tarea ★</h3></div>
+    <p class="hint">Dentro de tu Proyecto, abre un chat nuevo, escribe el prompt de tu tarea ★ (la del mapa de delegación) e itera 2 o 3 vueltas.</p>
+    <label for="tarea">¿Cuál es tu tarea ★?</label>
+    <input id="tarea" type="text" placeholder="Ejemplo: Preparar el informe mensual de pagos pendientes" value="${v('tarea')}">
+    <label for="prompt">Tu prompt final</label>
+    <textarea id="prompt" placeholder="Pega el prompt con el que obtuviste el mejor resultado">${v('prompt')}</textarea>
+    <label for="vueltas">¿Cuántas vueltas hiciste?</label>
+    <select id="vueltas"><option value="">Elige</option>${['1', '2', '3', '4 o más'].map(o => `<option ${B.vueltas === o ? 'selected' : ''}>${o}</option>`).join('')}</select>
+    <label for="frag">Un fragmento del resultado</label>
+    <textarea id="frag" placeholder="Pega unas líneas de lo que te dio Claude" style="min-height:100px">${v('frag')}</textarea>
+  </section>
+
+  <section class="card">
+    <div class="ph"><span class="stepnum">5</span><h3>Evalúa el resultado (D3)</h3></div>
+    <div class="q3">${EVAL.map(([k, q]) => `<div><b>${q}</b><div class="chips">${OPC.map(o => `<button class="chip ${B['ev_' + k] === o ? 'sel' : ''}" data-ev="${k}" data-o="${o}">${o}</button>`).join('')}</div></div>`).join('')}</div>
+    <label for="ajuste">¿Qué tuviste que ajustar y por qué?</label>
+    <textarea id="ajuste" placeholder="Ejemplo: Le pedí que no inventara montos porque puso cifras que no le di; agregué el formato de tabla." style="min-height:100px">${v('ajuste')}</textarea>
+  </section>
+
+  <div class="row" style="margin:10px 0 30px"><button class="btn" id="send">Enviar mi tarea</button><span class="muted" id="err" style="color:var(--bad)"></span></div>`;
+
+  const $ = s => app.querySelector(s);
+  const campos = ['pref', 'estilo', 'estilo_nom', 'pnom', 'pins', 'tarea', 'prompt', 'vueltas', 'frag', 'ajuste'];
+  const ev = { reglas: B.ev_reglas || '', pregunto: B.ev_pregunto || '', tono: B.ev_tono || '' };
+  function guardar() {
+    const d = {}; campos.forEach(c => d[c] = $('#' + c).value);
+    Object.keys(ev).forEach(k => d['ev_' + k] = ev[k]);
+    UTIL.store.set(KEY, d);
+    $('#pref-w').classList.toggle('hidden', !(palabras(d.pref) > 15 && !/invent|asum|corchete|fuente|regla/i.test(d.pref)));
+  }
+  campos.forEach(c => $('#' + c).addEventListener('input', guardar));
+  app.querySelectorAll('[data-ev]').forEach(b => b.onclick = () => {
+    ev[b.dataset.ev] = b.dataset.o;
+    app.querySelectorAll(`[data-ev="${b.dataset.ev}"]`).forEach(x => x.classList.toggle('sel', x === b));
+    guardar();
+  });
+  guardar();
+
+  $('#send').onclick = async () => {
+    const d = {}; campos.forEach(c => d[c] = $('#' + c).value.trim());
+    const faltan = [];
+    if (palabras(d.pref) < 20) faltan.push('tus preferencias (al menos 20 palabras)');
+    if (!d.estilo) faltan.push('qué pasó con los estilos');
+    if (!d.pnom) faltan.push('el nombre de tu Proyecto');
+    if (palabras(d.pins) < 15) faltan.push('las instrucciones de tu Proyecto');
+    if (!d.tarea) faltan.push('tu tarea ★');
+    if (palabras(d.prompt) < 15) faltan.push('tu prompt final');
+    if (!d.vueltas) faltan.push('cuántas vueltas hiciste');
+    if (palabras(d.frag) < 8) faltan.push('un fragmento del resultado');
+    if (Object.values(ev).some(x => !x)) faltan.push('las 3 preguntas de evaluación');
+    if (palabras(d.ajuste) < 8) faltan.push('qué ajustaste y por qué');
+    if (faltan.length) { $('#err').textContent = 'Falta completar: ' + faltan.join(', ') + '.'; return; }
+    $('#send').disabled = true; $('#err').textContent = '';
+    const reglas = /invent|asum|corchete|fuente|regla/i.test(d.pref + ' ' + d.pins) ? 'Sí' : 'No se ven';
+    const r = await UTIL.enviar('personalizado', { nombre: al.nombre, cargo: al.cargo, nota: 100,
+      preferencias: d.pref, reglas_de_oro: reglas, estilo: d.estilo + (d.estilo_nom ? ' · ' + d.estilo_nom : ''),
+      proyecto: d.pnom, instrucciones_proyecto: d.pins, tarea_estrella: d.tarea, prompt_final: d.prompt, vueltas: d.vueltas, fragmento: d.frag,
+      se_notan_reglas: ev.reglas, pregunto_o_plan: ev.pregunto, tono_formato: ev.tono, ajustes: d.ajuste, segundos: Math.round((Date.now() - t0) / 1000) });
+    const md = `# Mi Claude personalizado\n\nNombre: ${al.nombre}\nCargo: ${al.cargo}\n\n## Mis preferencias\n${d.pref}\n\n## Mi Proyecto: ${d.pnom}\n${d.pins}\n\n## Mi tarea ★: ${d.tarea}\n\nPrompt final:\n${d.prompt}\n\nQué ajusté:\n${d.ajuste}\n`;
+    UTIL.store.set(KEY, null);
+    app.innerHTML = `<div class="card dark"><div class="kicker" style="color:var(--clay)">Tarea enviada</div>
+      <h2>¡Listo, ${UTIL.esc(al.nombre.split(' ')[0])}!</h2>
+      <p>${r.ok ? 'Tu tarea quedó registrada.' : 'Tu tarea no se pudo registrar automáticamente: descárgala y envíasela al instructor.'} En la sesión 3 usaremos tu Proyecto para producir tu entregable.</p>
+      <div class="row"><button class="btn" id="dl">Descargar mi configuración</button><a class="btn ghost" style="color:var(--cream);border-color:var(--cream)" href="../${UTIL.preview ? '?preview=1' : ''}">Volver al curso</a></div></div>`;
+    app.querySelector('#dl').onclick = () => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([md], { type: 'text/markdown;charset=utf-8' }));
+      a.download = 'Mi Claude personalizado.md'; a.click();
+    };
+    window.scrollTo(0, 0);
+  };
+}
+</script>
+</body>
+</html>

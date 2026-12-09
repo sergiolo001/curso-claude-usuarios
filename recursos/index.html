@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Para copiar · Sesión 2</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap"><img src="../assets/logo.png" alt="iQuattro Capacitación"><a class="back" href="../">← Volver al curso</a></div></header>
+<main class="wrap">
+  <section>
+    <div class="kicker">Sesión 2 · Para copiar</div>
+    <h1>Textos para las prácticas</h1>
+    <p class="lead">Copia sin errores de tipeo: cada bloque tiene su botón.</p>
+  </section>
+
+  <section class="card">
+    <div class="kicker">Personalización · Diapositiva 23</div>
+    <h2>Mis reglas de oro</h2>
+    <p style="margin-top:0">Pégalas debajo de tus preferencias (Configuración) y al final de las instrucciones de tus Proyectos. Puedes quitar o agregar reglas.</p>
+    <pre class="prompt" id="reglas">Reglas para trabajar conmigo:
+1. Si no sabes algo o te falta información, dilo. No inventes datos, cifras, normas ni fuentes.
+2. No asumas: si mi pedido no está claro, hazme preguntas antes de responder.
+3. Si falta un dato, déjalo entre [corchetes] para que yo lo complete.
+4. En tareas largas, primero dame un plan breve y espera mi aprobación.
+5. Cita la fuente o el artículo de cada dato normativo o numérico.
+6. Si te doy un documento, usa solo esa información y avísame si algo no está ahí.
+7. Distingue lo que es un dato verificado de lo que es tu suposición.</pre>
+    <div class="row" style="margin-top:12px"><button class="btn" data-copy="reglas">Copiar reglas</button><span class="muted" data-msg="reglas"></span></div>
+  </section>
+
+  <section class="card">
+    <div class="kicker">Práctica · Diapositiva 15</div>
+    <h2>De notas desordenadas a acta</h2>
+    <p style="margin-top:0">Copia el bloque completo (prompt y notas), pégalo en un chat nuevo de Claude y envíalo. Después revisa: ¿inventó un responsable para la cotización? ¿Inventó un día exacto para el próximo comité?</p>
+    <pre class="prompt" id="acta">Convierte estas notas en un acta con: datos de la reunión, temas tratados, acuerdos y una tabla de tareas con responsable y plazo. Si falta un responsable o un plazo, márcalo como [por definir]; no lo inventes.
+
+Notas:
+- comité capacitación 3/12 · asistentes: gerencia CyT, contabilidad, capacitación
+- presupuesto 2027 no cerrado, contabilidad manda cifras el viernes
+- plataforma virtual: cotizar 2 opciones (¿quién?)
+- curso de IA: buena respuesta, repetir para sucursales
+- pendiente: fecha del próximo comité, enero</pre>
+    <div class="row" style="margin-top:12px"><button class="btn" data-copy="acta">Copiar prompt y notas</button><span class="muted" data-msg="acta"></span></div>
+  </section>
+</main>
+<footer><div class="wrap">Claude para Usuarios · Ing. Sergio Alcázar Antequera</div></footer>
+<script>
+  document.querySelectorAll('[data-copy]').forEach(b => b.onclick = async () => {
+    const id = b.dataset.copy, msg = document.querySelector(`[data-msg="${id}"]`);
+    try { await navigator.clipboard.writeText(document.getElementById(id).textContent); msg.textContent = '¡Copiado!'; }
+    catch (e) { msg.textContent = 'Selecciona el texto y cópialo a mano (Ctrl+C).'; }
+  });
+</script>
+</body>
+</html>

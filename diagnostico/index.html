@@ -32,6 +32,7 @@
   <section id="app"></section>
 </main>
 <script src="../assets/config.js"></script>
+<script src="../assets/config-sesion2.js"></script>
 <script src="../assets/common.js"></script>
 <script>
 const TIEMPO = [['Menos de 1 hora', .75], ['1 a 3 horas', 2], ['Más de 3 horas', 4]];
@@ -52,7 +53,7 @@ const CATS = {
     q: '¿Cuántos correos o mensajes de trabajo redactas al día?', sub: 'Solo los que escribes, no los que lees.',
     f: [['Menos de 5', 3], ['5 a 15', 10], ['15 a 30', 22], ['Más de 30', 35]], ahorro: .3,
     que: 'Claude redacta borradores y respuestas con tu tono, ajusta la formalidad y resume hilos largos antes de responder.',
-    fun: [['Estilos personalizados para escribir como tú', 1], ['Resumir hilos largos de correo antes de responder', 1]],
+    fun: [['Preferencias con tu tono y tu formato', 1], ['Resumir hilos largos de correo antes de responder', 1]],
     prompt: 'Redacta un correo cordial y breve para [destinatario] sobre [tema]. Tono: [formal/cercano]. Incluye un asunto y un cierre con la acción que espero.' },
   excel: { nombre: 'Análisis de datos en Excel', icon: '📈',
     q: '¿Cuántas veces al mes analizas datos o haces gráficos en Excel?', sub: 'Revisar planillas, cruzar datos, armar tablas o gráficos.',
@@ -211,7 +212,7 @@ async function resultado(al, R) {
     <p><span class="stepnum">2</span><b>Copia este prompt</b>, abre <a href="https://claude.ai" target="_blank" rel="noopener">claude.ai</a> y pégalo en un chat nuevo.</p>
     <pre class="prompt" id="pr">${UTIL.esc(prompt)}</pre>
     <div class="row"><button class="btn" id="copy">Copiar prompt</button><button class="btn ghost" id="dl">Descargar mi diagnóstico</button><span id="msg" class="muted"></span></div>
-    <p style="margin-top:18px"><span class="stepnum">3</span><b>Guarda la respuesta de Claude</b> (cópiala en un Word o déjala en ese chat). La usaremos en la sesión 2 para personalizar tu Claude.</p>
+    <p style="margin-top:18px"><span class="stepnum">3</span><b>Guarda la respuesta de Claude</b> (cópiala en un Word o déjala en ese chat). La usarás para personalizar tu Claude en la práctica "Mi Claude personalizado".</p>
     <p class="notice" id="envio">Registrando tu diagnóstico…</p>
     <a class="btn" href="../${UTIL.preview ? '?preview=1' : ''}">Volver al curso</a></section>`;
   app.querySelector('#copy').onclick = async () => {
@@ -226,7 +227,7 @@ async function resultado(al, R) {
   const datos = { nombre: al.nombre, cargo: al.cargo, nota: 100, horas_estimadas: hrs, top1: CATS[D.top[0]]?.nombre || '', top2: CATS[D.top[1]]?.nombre || '', top3: CATS[D.top[2]]?.nombre || '', tarea_pesada: CATS[R.pesada].nombre, herramientas: (R.herr || []).join(', '), tono: R.tono, formato: R.formato, extension: R.extension, excel: R.excelnivel, uso_ia: R.usoia };
   ORDEN.forEach(k => { const c = CATS[k]; datos[k] = c.f[+R[k + '_f']][0] + (c.t && +R[k + '_f'] > 0 ? ' · ' + TIEMPO[+R[k + '_t']][0] : '') + (c.t2 ? ' · actas: ' + c.f2[+R[k + '_t2']][0] : ''); });
   const r = await UTIL.enviar('diagnostico', datos);
-  app.querySelector('#envio').textContent = r.ok ? 'Tu diagnóstico quedó registrado. ¡Nos vemos en la sesión 2!' : 'Tu diagnóstico no se pudo registrar automáticamente: descárgalo y tráelo a la sesión 2.';
+  app.querySelector('#envio').textContent = r.ok ? 'Tu diagnóstico quedó registrado. Ahora sigue con "Mi Claude personalizado".' : 'Tu diagnóstico no se pudo registrar automáticamente: descárgalo y guárdalo.';
 }
 </script>
 </body>

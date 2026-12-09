@@ -16,6 +16,12 @@
   </section>
 
   <section>
+    <h2>Sesión 2 · Miércoles 9 de diciembre</h2>
+    <p class="muted" style="margin-top:0">Prompting y personalización</p>
+    <div class="grid" id="s2"></div>
+  </section>
+
+  <section>
     <h2>Sesión 1 · Lunes 7 de diciembre</h2>
     <p class="muted" style="margin-top:0">Fundamentos y uso responsable de la IA</p>
     <div class="grid" id="s1"></div>
@@ -28,22 +34,33 @@
 </main>
 <footer><div class="wrap">Claude para Usuarios · Ing. Sergio Alcázar Antequera · Las notas se registran automáticamente al completar cada actividad.</div></footer>
 <script src="assets/config.js"></script>
+<script src="assets/config-sesion2.js"></script>
 <script src="assets/common.js"></script>
 <script>
-  const acts = [
+  const S2 = [
+    { id: 'prompts', href: 'prompts/', t: 'Práctica A · ¿Buen o mal prompt?', d: 'Clasifica 10 prompts de tu trabajo y descubre qué les falta a los malos.', when: 'En clase' },
+    { id: 'correo', href: 'correo/', t: 'Práctica B · Rescata el correo', d: 'Mejora un prompt pobre en 3 vueltas y entrega tu prompt final.', when: 'En clase' },
+    { id: 'recursos', href: 'recursos/', t: 'Para copiar', d: 'Tus reglas de oro y las notas de la reunión para la práctica del acta.', when: 'En clase', soft: true },
+    { id: 'personalizado', href: 'personalizado/', t: 'Tarea · Mi Claude personalizado', d: 'Registra tus preferencias, tu Proyecto y la prueba de tu tarea ★.', when: 'Tarea para la sesión 3', dark: true },
+  ];
+  const S1 = [
     { id: 'alucinacion', href: 'alucinacion/', t: 'Detecta la alucinación', d: 'Encuentra los errores en una guía escrita por la IA sobre aguinaldo, vacaciones e impuestos. Con ranking del grupo.', when: 'En clase' },
     { id: 'cuestionario', href: 'cuestionario/', t: 'Cuestionario de uso responsable', d: '6 situaciones de tu trabajo: ¿qué harías?', when: 'En clase' },
-    { id: 'diagnostico', href: 'diagnostico/', t: 'Diagnóstico: ¿en qué me ayuda Claude?', d: 'Descubre dónde Claude te ahorra más tiempo y llévate un prompt para personalizarlo.', when: 'Tarea para la sesión 2' },
+    { id: 'diagnostico', href: 'diagnostico/', t: 'Diagnóstico: ¿en qué me ayuda Claude?', d: 'Descubre dónde Claude te ahorra más tiempo y llévate un prompt para personalizarlo.', when: 'Tarea' },
   ];
   const q = UTIL.preview ? '?preview=1' : '';
-  document.getElementById('s1').innerHTML = acts.map(a => {
-    const e = UTIL.estado(a.id);
-    const tag = e.abierta ? '<span class="tag open">Disponible</span>' : `<span class="tag lock">${e.motivo === 'pronto' ? 'Se habilita el ' + UTIL.fmt(e.fecha) : 'Cerrada'}</span>`;
-    return `<div class="card ${a.id === 'diagnostico' ? 'dark' : ''}">
-      <div class="row" style="justify-content:space-between"><span class="kicker" style="margin:0;${a.id === 'diagnostico' ? 'color:var(--clay)' : ''}">${a.when}</span>${tag}</div>
-      <h3 style="margin-top:10px">${a.t}</h3><p style="margin-top:0">${a.d}</p>
-      ${e.abierta ? `<a class="btn" href="${a.href}${q}">Entrar</a>` : ''}</div>`;
-  }).join('');
+  function tarjetas(lista) {
+    return lista.map(a => {
+      const e = UTIL.estado(a.id);
+      const tag = e.abierta ? '<span class="tag open">Disponible</span>' : `<span class="tag lock">${e.motivo === 'pronto' ? 'Se habilita el ' + UTIL.fmt(e.fecha) : 'Cerrada'}</span>`;
+      return `<div class="card ${a.dark ? 'dark' : a.soft ? 'white' : ''}">
+        <div class="row" style="justify-content:space-between"><span class="kicker" style="margin:0;${a.dark ? 'color:var(--clay)' : ''}">${a.when}</span>${tag}</div>
+        <h3 style="margin-top:10px">${a.t}</h3><p style="margin-top:0">${a.d}</p>
+        ${e.abierta ? `<a class="btn" href="${a.href}${q}">Entrar</a>` : ''}</div>`;
+    }).join('');
+  }
+  document.getElementById('s2').innerHTML = tarjetas(S2);
+  document.getElementById('s1').innerHTML = tarjetas(S1);
   document.getElementById('prox').innerHTML = CURSO.proximas.map(p =>
     `<div class="card"><span class="tag lock">Próximamente</span><h3 style="margin-top:10px">Sesión ${p.sesion}</h3><p style="margin:0">${p.fecha}<br><span class="muted">${p.titulo}</span></p></div>`).join('');
 </script>
