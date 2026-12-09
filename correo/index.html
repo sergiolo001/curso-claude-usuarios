@@ -33,6 +33,10 @@ const AREAS = {
     ejemplo: 'Soy analista de pagos a proveedores en una institución financiera. Redacta un correo para el proveedor [nombre] avisándole que su factura n.º [número] tiene el NIT equivocado y que no podemos procesar el pago hasta recibir una factura corregida. Tono formal pero cordial. Incluye un asunto, un párrafo breve y una lista con lo que necesitamos. Máximo 120 palabras.' },
   talento: { nom: 'Cultura y Talento', inicio: 'Avisa al personal de la capacitación.',
     ejemplo: 'Trabajo en Capacitación y Desarrollo de una institución financiera. Redacta un correo para todo el personal anunciando una capacitación virtual de Excel intermedio el [fecha], de [hora] a [hora], por Teams. Tono cercano. Máximo 100 palabras, con 3 viñetas: qué aprenderán, cuándo es y cómo inscribirse. Incluye un asunto atractivo.' },
+  marketing: { nom: 'Marketing', inicio: 'Haz un post para promocionar el crédito.',
+    ejemplo: 'Trabajo en Marketing de una institución financiera de desarrollo en Bolivia. Redacta una publicación para Facebook que promocione nuestro crédito para pequeños productores agrícolas. Tono cercano y simple. Máximo 60 palabras, con una llamada a la acción para visitar una agencia. No menciones tasas ni montos.' },
+  otra: { nom: 'Otra área', inicio: 'Pídele a la otra área el informe que necesito.',
+    ejemplo: 'Trabajo en [mi área] de una institución financiera. Redacta un correo para el área de [área] pidiendo el informe de [tema] del mes de [mes], que necesito para [para qué]. Tono cordial. Máximo 100 palabras, con un asunto claro y la fecha límite [fecha].' },
 };
 const ELEM = ['Contexto', 'Rol', 'Tarea', 'Ejemplo', 'Formato'];
 const LISTA = ['Correcto: los datos tienen sentido y no inventó nada', 'Completo: responde todo lo que pedí', 'Coherente: no se contradice', 'Adecuado: el tono y el formato sirven para quien lo va a leer', 'Lo firmaría con mi nombre'];
@@ -45,7 +49,7 @@ function palabras(s) { return (s.trim().match(/\S+/g) || []).length; }
 
 function elegirArea(al) {
   app.innerHTML = `<div class="card white"><h3>¿De qué área eres?</h3><p class="muted" style="margin-top:0">Así te mostramos el punto de partida de tu área.</p>
-    <div class="row"><button class="btn" data-a="contabilidad">Contabilidad</button><button class="btn" data-a="talento">Cultura y Talento</button></div></div>`;
+    <div class="row">${Object.entries(AREAS).map(([k, a]) => `<button class="btn" data-a="${k}">${a.nom}</button>`).join('')}</div></div>`;
   app.querySelectorAll('[data-a]').forEach(b => b.onclick = () => trabajar(al, b.dataset.a));
 }
 
@@ -64,7 +68,7 @@ function trabajar(al, area) {
     <div class="paso"><span class="stepnum">2</span><div><b>Vuelta 1 · Contexto y tarea.</b> Escribe un prompt nuevo que diga quién eres, qué pasó y qué necesitas exactamente.</div></div>
     <div class="paso"><span class="stepnum">3</span><div><b>Vuelta 2 · Formato y tono.</b> Agrégale extensión máxima, asunto, viñetas y tono (formal o cercano).</div></div>
     <div class="paso"><span class="stepnum">4</span><div><b>Vuelta 3 · Un ajuste concreto.</b> En el mismo chat, pídele un cambio puntual: “hazlo más corto”, “dame 2 opciones de asunto”…</div></div>
-    <p class="hint">Nada de nombres ni datos reales: usa [corchetes] para los datos.</p>
+    <p class="hint">Nada de nombres ni datos reales: usa [corchetes] para los datos. Si tu caso es una publicación y no un correo, sigue las mismas vueltas.</p>
   </section>
   <section class="card white">
     <h3>Tu entrega</h3>

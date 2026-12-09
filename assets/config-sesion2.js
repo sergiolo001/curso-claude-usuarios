@@ -9,6 +9,11 @@
     recursos:      { abre: null, cierra: null },
     personalizado: { abre: '2026-12-09T20:30:00-04:00', cierra: '2026-12-14T18:30:00-04:00' },
   });
+  // Área de Marketing en la lista de cargos (antes de "Otro")
+  if (C.cargos.indexOf('Área de Marketing') === -1) {
+    const i = C.cargos.indexOf('Otro');
+    C.cargos.splice(i < 0 ? C.cargos.length : i, 0, 'Área de Marketing');
+  }
   // El diagnóstico queda abierto hasta la sesión 3
   C.actividades.diagnostico.cierra = '2026-12-14T18:30:00-04:00';
   C.proximas = [

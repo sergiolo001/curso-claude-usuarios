@@ -44,14 +44,14 @@ const EL = ['contexto', 'rol', 'tarea', 'ejemplo', 'formato'];
 const EL_NOM = { contexto: 'Contexto', rol: 'Rol', tarea: 'Tarea', ejemplo: 'Ejemplo', formato: 'Formato' };
 // bueno: true/false · falta: elementos que el alumno debe marcar en los malos
 const PROMPTS = [
-  { id: 1, t: 'Resume este documento.', bueno: false, falta: ['contexto', 'formato'],
-    e: 'Falta contexto (¿para quién y para qué es el resumen?) y formato (¿qué extensión?, ¿viñetas o párrafo?).' },
+  { id: 1, t: 'Hazme un post para redes.', bueno: false, falta: ['contexto', 'tarea', 'formato'],
+    e: 'Falta contexto (¿qué institución?, ¿para qué público?), una tarea clara (¿qué se promociona?) y formato (¿qué red?, ¿qué extensión?, ¿qué tono?).' },
   { id: 2, t: 'Soy analista de pagos a proveedores. Con la planilla adjunta (datos ficticios), haz una tabla con los pagos vencidos: proveedor, monto en Bs y días de atraso, del más atrasado al menos atrasado.', bueno: true,
     e: 'Tiene contexto (quién lo pide), una tarea clara (tabla de pagos vencidos) y formato (columnas y orden).' },
   { id: 3, t: 'Hazme un correo para el personal.', bueno: false, falta: ['contexto', 'tarea', 'formato'],
     e: 'Falta contexto (quién escribe), una tarea clara (¿sobre qué es el correo?) y formato (tono, extensión).' },
-  { id: 4, t: 'Actúa como especialista en selección. Redacta 5 preguntas de entrevista por competencias para Analista de Talento en una institución financiera, enfocadas en trabajo en equipo y orientación al cliente. Indica qué competencia evalúa cada una.', bueno: true,
-    e: 'Tiene rol, contexto (cargo e institución), tarea concreta (5 preguntas) y formato (indicar la competencia de cada una).' },
+  { id: 4, t: 'Trabajo en Marketing de una institución financiera de desarrollo en Bolivia. Redacta 3 opciones de publicación para Facebook que promocionen un crédito para pequeños productores. Tono cercano y simple, máximo 60 palabras cada una, con una llamada a la acción y sin mencionar tasas ni montos.', bueno: true,
+    e: 'Tiene contexto (quién y para qué), tarea concreta (3 opciones para Facebook), formato (tono, extensión, llamada a la acción) y un límite importante en una institución financiera: no prometer tasas ni montos.' },
   { id: 5, t: 'Escribe un acta.', bueno: false, falta: ['contexto', 'formato'],
     e: 'Falta contexto (¿de qué reunión?, ¿dónde están las notas?) y formato (¿qué secciones debe tener?).' },
   { id: 6, t: 'Con estas notas de reunión [pegadas], redacta un acta con temas tratados, acuerdos y una tabla de tareas con responsable y plazo. Si falta un responsable, márcalo como [por definir].', bueno: true,
