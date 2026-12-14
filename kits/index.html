@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kits de respaldo por área</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap"><img src="../assets/logo.png" alt="iQuattro Capacitación"><a class="back" href="../">← Volver al curso</a></div></header>
+<main class="wrap">
+  <section>
+    <div class="kicker">Sesión 3 · Proyecto final</div>
+    <h1>Kits de respaldo por área</h1>
+    <p class="lead">Para tu proyecto final usa, de preferencia, un caso de tu propio trabajo con datos ficticios. Si no tienes material, descarga el kit de tu área.</p>
+    <p class="notice">Todos los datos de estos kits son ficticios y pertenecen a <b>Kantuta Microfinanzas</b>, una institución inventada para el curso. Puedes subirlos a Claude sin problema.</p>
+  </section>
+  <section id="app"></section>
+</main>
+<script src="../assets/config.js"></script>
+<script src="../assets/config-sesion2.js"></script>
+<script src="../assets/config-sesion3.js"></script>
+<script src="../assets/common.js"></script>
+<script>
+const KITS = [
+  { area: 'Cultura y Talento', pdf: 'Talento_Informe_Capacitacion_2026.pdf', xlsx: 'Talento_Planilla_Capacitaciones_2026.xlsx',
+    idea: 'Informe de capacitación 2026 y planilla de 24 cursos (participantes, horas, costo y satisfacción).' },
+  { area: 'Contabilidad', pdf: 'Contabilidad_Informe_Pagos_2026.pdf', xlsx: 'Contabilidad_Planilla_Pagos_Noviembre_2026.xlsx',
+    idea: 'Informe de pagos a proveedores 2026 y planilla de 30 pagos de noviembre (montos, vencimientos y estados).' },
+  { area: 'Marketing', pdf: 'Marketing_Informe_Campanas_2026.pdf', xlsx: 'Marketing_Planilla_Campanas_2026.xlsx',
+    idea: 'Informe de campañas 2026 y planilla mensual por canal (inversión, alcance, clics, solicitudes y créditos).' },
+];
+const app = document.getElementById('app');
+const est = UTIL.estado('kits');
+if (!est.abierta) UTIL.bloqueo(app, est);
+else app.innerHTML = `<div class="grid">${KITS.map(k => `<div class="card">
+    <h3>${k.area}</h3><p>${k.idea}</p>
+    <div class="row"><a class="btn" href="${k.pdf}" download>Informe (PDF)</a><a class="btn ghost" href="${k.xlsx}" download>Planilla (Excel)</a></div></div>`).join('')}</div>
+  <section><div class="card white"><h3>Qué hacer con tu kit</h3>
+    <ol style="margin:0;padding-left:20px">
+      <li>Abre tu Proyecto personalizado en Claude y sube ahí los dos archivos.</li>
+      <li><b>Documento:</b> un resumen ejecutivo o informe del PDF, con membrete (puedes inventar una marca o usar la de Kantuta).</li>
+      <li><b>Presentación:</b> a partir del mismo material, para la gerencia.</li>
+      <li><b>Excel:</b> un análisis de la planilla con al menos un gráfico o un tablero.</li>
+      <li>Verifica todo y entrégalo en "Proyecto final · Entrega".</li>
+    </ol></div></section>`;
+</script>
+</body>
+</html>
