@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proyecto final · Entrega</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .step { background: var(--white); border-radius: var(--radius); padding: 20px 22px; margin-bottom: 14px; }
+  .step h3 { font-size: 20px; margin: 0 0 4px; }
+  .step .sub { color: var(--stone); font-size: 15px; margin: 0 0 8px; }
+  .num { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--clay); color: var(--white); font-weight: bold; margin-right: 8px; font-family: var(--sans); font-size: 16px; }
+  input[type=file] { width: 100%; padding: 10px; background: var(--cream); border-radius: 10px; border: 1.5px dashed #CFC5B5; font: 15px var(--sans); }
+  textarea { min-height: 90px; resize: vertical; }
+  .chk { display: flex; gap: 10px; align-items: flex-start; font-weight: normal; margin-top: 12px; }
+  .chk input { margin-top: 4px; width: 18px; height: 18px; }
+  .err { color: var(--bad); font-size: 15px; }
+  .fileinfo { font-size: 14px; color: var(--stone); margin-top: 4px; }
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><img src="../assets/logo.png" alt="iQuattro Capacitación"><a class="back" href="../">← Volver al curso</a></div></header>
+<main class="wrap">
+  <section>
+    <div class="kicker">Sesión 3 · Proyecto final</div>
+    <h1>Entrega de tu proyecto final</h1>
+    <p class="lead">Tres entregables hechos con tu Claude personalizado: un documento, una presentación y un Excel.</p>
+    <p class="notice">Plazo: <b>sábado 19 de diciembre a las 23:59</b>. Es obligatorio para aprobar el curso. <b>Sin datos reales</b> de la institución ni de personas. Lo que escribes se guarda en este navegador mientras completas la entrega.</p>
+  </section>
+  <section id="app"></section>
+</main>
+<script src="../assets/config.js"></script>
+<script src="../assets/config-sesion2.js"></script>
+<script src="../assets/config-sesion3.js"></script>
+<script src="../assets/common.js"></script>
+<script>
+const MAX_MB = 8;
+const ARCH = [
+  { id: 'documento', t: 'Tu documento', sub: 'Resumen ejecutivo o informe, con membrete. Word o PDF.', accept: '.docx,.pdf,.doc' },
+  { id: 'presentacion', t: 'Tu presentación', sub: 'A partir del mismo material. PowerPoint o PDF.', accept: '.pptx,.pdf,.ppt' },
+  { id: 'excel', t: 'Tu Excel', sub: 'Análisis, seguimiento o tablero, con al menos un gráfico.', accept: '.xlsx,.xls,.csv' },
+];
+const TXT = ['caso', 'prompt_documento', 'prompt_presentacion', 'prompt_excel', 'dil_claude', 'dil_yo', 'dil_verifique'];
+const app = document.getElementById('app');
+const est = UTIL.estado('proyecto');
+if (!est.abierta) UTIL.bloqueo(app, est); else UTIL.identidad(app, iniciar);
+
+function iniciar(al) {
+  const draft = UTIL.store.get('proyecto_draft') || {};
+  const ta = (id, label, ph) => `<label for="${id}">${label}</label><textarea id="${id}" placeholder="${ph}">${UTIL.esc(draft[id] || '')}</textarea>`;
+  app.innerHTML = `
+  <div class="step"><h3><span class="num">1</span>Tu caso</h3>
+    <p class="sub">¿Sobre qué trabajaste?</p>
+    <div class="chips" id="origen">
+      <button type="button" class="chip ${draft.origen !== 'kit' ? 'sel' : ''}" data-v="propio">Mi propio caso (tarea ★)</button>
+      <button type="button" class="chip ${draft.origen === 'kit' ? 'sel' : ''}" data-v="kit">Kit de mi área</button>
+    </div>
+    ${ta('caso', 'Describe tu caso en 1 o 2 líneas', 'Ej.: Informe mensual de pagos vencidos a proveedores para la gerencia, con datos ficticios.')}
+  </div>
+  <div class="step"><h3><span class="num">2</span>Tus tres archivos</h3>
+    <p class="sub">Máximo ${MAX_MB} MB por archivo.</p>
+    ${ARCH.map(a => `<label for="f_${a.id}">${a.t}</label><p class="sub" style="margin:0 0 6px">${a.sub}</p><input type="file" id="f_${a.id}" accept="${a.accept}"><div class="fileinfo" id="i_${a.id}"></div>`).join('')}
+  </div>
+  <div class="step"><h3><span class="num">3</span>Tus prompts principales</h3>
+    <p class="sub">El prompt más importante que usaste para cada entregable (si iteraste, el final).</p>
+    ${ta('prompt_documento', 'Prompt del documento', 'Pega aquí tu prompt…')}
+    ${ta('prompt_presentacion', 'Prompt de la presentación', 'Pega aquí tu prompt…')}
+    ${ta('prompt_excel', 'Prompt del Excel', 'Pega aquí tu prompt…')}
+  </div>
+  <div class="step"><h3><span class="num">4</span>Declaración de diligencia</h3>
+    <p class="sub">Cuenta con honestidad cómo trabajaste con Claude.</p>
+    ${ta('dil_claude', '¿Qué hizo Claude?', 'Ej.: Redactó el primer borrador del resumen, armó la estructura de la presentación y creó las fórmulas del Excel.')}
+    ${ta('dil_yo', '¿Qué hiciste tú?', 'Ej.: Definí el caso, corregí el tono, ajusté dos diapositivas y cambié los colores del gráfico.')}
+    ${ta('dil_verifique', '¿Cómo lo verificaste?', 'Ej.: Revisé los totales del Excel con una suma propia y confirmé que las cifras del resumen coincidieran con el informe.')}
+    <label class="chk"><input type="checkbox" id="c_resp"> Me hago responsable del contenido de estos entregables.</label>
+    <label class="chk"><input type="checkbox" id="c_datos"> No incluí datos reales de la institución ni de personas.</label>
+  </div>
+  <div class="row"><button class="btn" id="send">Enviar mi proyecto</button><span id="msg" class="err"></span></div>`;
+
+  const origen = () => app.querySelector('#origen .sel')?.dataset.v || 'propio';
+  app.querySelector('#origen').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return;
+    app.querySelectorAll('#origen .chip').forEach(x => x.classList.remove('sel')); b.classList.add('sel'); guardar(); });
+  const guardar = () => { const d = { origen: origen() }; TXT.forEach(id => d[id] = app.querySelector('#' + id).value); UTIL.store.set('proyecto_draft', d); };
+  TXT.forEach(id => app.querySelector('#' + id).addEventListener('input', guardar));
+  ARCH.forEach(a => app.querySelector('#f_' + a.id).addEventListener('change', ev => {
+    const f = ev.target.files[0]; const info = app.querySelector('#i_' + a.id);
+    if (!f) { info.textContent = ''; return; }
+    const mb = f.size / 1048576;
+    info.textContent = `${f.name} · ${mb.toFixed(1)} MB` + (mb > MAX_MB ? ` · Supera ${MAX_MB} MB: guárdalo como PDF o reduce imágenes.` : ' ✓');
+    info.style.color = mb > MAX_MB ? 'var(--bad)' : 'var(--ok)';
+  }));
+
+  const leer = f => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result.split(',')[1]); r.onerror = rej; r.readAsDataURL(f); });
+
+  app.querySelector('#send').onclick = async () => {
+    const msg = app.querySelector('#msg'); msg.textContent = '';
+    const files = ARCH.map(a => app.querySelector('#f_' + a.id).files[0]);
+    const faltan = [];
+    ARCH.forEach((a, i) => { if (!files[i]) faltan.push(a.t.toLowerCase()); else if (files[i].size / 1048576 > MAX_MB) faltan.push(a.t.toLowerCase() + ' (muy pesado)'); });
+    TXT.forEach(id => { if (app.querySelector('#' + id).value.trim().length < 10) faltan.push('el campo "' + app.querySelector(`label[for=${id}]`).textContent + '"'); });
+    if (!app.querySelector('#c_resp').checked || !app.querySelector('#c_datos').checked) faltan.push('las dos casillas de la declaración');
+    if (faltan.length) { msg.textContent = 'Falta: ' + faltan.join(', ') + '.'; return; }
+    if (!CURSO.sheetsUrl) { msg.textContent = 'La entrega no está conectada todavía. Avisa al instructor.'; return; }
+    const btn = app.querySelector('#send'); btn.disabled = true; btn.textContent = 'Enviando… no cierres la página';
+    try {
+      const archivos = [];
+      for (let i = 0; i < ARCH.length; i++) archivos.push({ campo: 'archivo_' + ARCH[i].id, nombre: files[i].name, tipo: files[i].type || 'application/octet-stream', base64: await leer(files[i]) });
+      const datos = { nombre: al.nombre, cargo: al.cargo, origen: origen(), nota: 100, archivos };
+      TXT.forEach(id => datos[id] = app.querySelector('#' + id).value.trim());
+      const r = await UTIL.enviar('proyecto', datos);
+      if (!r.ok) throw new Error('red');
+      fin(al, datos, files);
+    } catch (e) {
+      btn.disabled = false; btn.textContent = 'Enviar mi proyecto';
+      msg.textContent = 'No se pudo enviar. Revisa tu conexión e inténtalo de nuevo.';
+    }
+  };
+}
+
+function fin(al, datos, files) {
+  const fecha = new Date().toLocaleString('es-BO', { timeZone: 'America/La_Paz' });
+  const txt = `COMPROBANTE DE ENTREGA · PROYECTO FINAL\nClaude para Usuarios\n\nNombre: ${al.nombre}\nCargo: ${al.cargo}\nFecha: ${fecha}\nCaso: ${datos.caso}\n\nArchivos:\n${files.map(f => '- ' + f.name).join('\n')}\n\nDeclaración de diligencia\n¿Qué hizo Claude? ${datos.dil_claude}\n¿Qué hice yo? ${datos.dil_yo}\n¿Cómo lo verifiqué? ${datos.dil_verifique}\nMe hago responsable del contenido y no incluí datos reales.\n`;
+  app.innerHTML = `<div class="card dark"><div class="kicker" style="color:var(--clay)">Entrega enviada</div>
+    <h2>¡Listo, ${UTIL.esc(al.nombre.split(' ')[0])}!</h2>
+    <p>Tus tres archivos se enviaron al instructor. Descarga tu comprobante y guárdalo.</p>
+    <p style="color:#CFC5B5;font-size:14px">Si necesitas corregir algo, vuelve a enviar antes del cierre: se tomará en cuenta tu última entrega.</p>
+    <div class="row"><button class="btn" id="dl">Descargar comprobante</button><a class="btn ghost" style="color:var(--cream);border-color:var(--cream)" href="../${UTIL.preview ? '?preview=1' : ''}">Volver al curso</a></div></div>`;
+  app.querySelector('#dl').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/plain;charset=utf-8' })); a.download = 'Comprobante_Proyecto_Final.txt'; document.body.appendChild(a); a.click(); a.remove(); };
+  UTIL.store.set('proyecto_draft', null);
+}
+</script>
+</body>
+</html>

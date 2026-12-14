@@ -1,0 +1,72 @@
+ACTIVIDADES DE LA SESIÓN 3 · CLAUDE PARA USUARIOS
+==================================================
+
+Qué trae este paquete:
+- subir-a-github/index.html ............. página principal con la sección de la Sesión 3 (reemplaza la anterior)
+- subir-a-github/assets/config-sesion3.js  horarios de la Sesión 3 (NO toca tu config.js ni tu URL de Google Sheets)
+- subir-a-github/proyecto/ .............. Proyecto final · Entrega (3 archivos + prompts + declaración de diligencia)
+- subir-a-github/kits/ .................. Kits de respaldo por área (6 archivos ficticios para descargar)
+- apps-script/Code.gs ................... versión nueva del Apps Script: además de las notas, guarda los archivos en tu Google Drive
+
+IMPORTANTE: esta vez SÍ hay que actualizar el Apps Script (Paso 1), porque la entrega del proyecto final sube archivos.
+Hazlo antes de las 20:30 del lunes 14, que es cuando se habilita la entrega.
+
+
+PASO 1 · ACTUALIZAR EL APPS SCRIPT (5 min)
+------------------------------------------
+1. Abre tu hoja de Google Sheets "Notas - Claude para Usuarios (IDEPRO)".
+2. Menú Extensiones > Apps Script.
+3. En el archivo Código.gs, presiona Ctrl+A y borra todo.
+4. Abre apps-script/Code.gs de este paquete con el Bloc de notas, copia todo (Ctrl+A, Ctrl+C) y pégalo en Código.gs (Ctrl+V).
+5. Haz clic en el ícono de disquete (Guardar proyecto).
+6. Autoriza Google Drive:
+   - Arriba, en la lista desplegable de funciones (al lado del botón "Ejecutar"), elige: autorizarDrive
+   - Haz clic en "Ejecutar".
+   - Aparece "Se requiere autorización": haz clic en "Revisar permisos", elige tu cuenta.
+   - Si sale "Google no verificó esta app": "Configuración avanzada" > "Ir a ... (no seguro)" > "Permitir".
+   - Abajo, en el registro de ejecución, debe decir "Ejecución completada".
+7. Publica la nueva versión SIN cambiar la URL:
+   - Arriba a la derecha: "Implementar" > "Administrar implementaciones".
+   - Selecciona tu implementación (Notas curso Claude) y haz clic en el ícono del lápiz (Editar).
+   - En "Versión", elige "Nueva versión".
+   - Haz clic en "Implementar" y luego en "Listo".
+   La URL /exec sigue siendo la misma: no hay que tocar config.js.
+8. En tu Google Drive aparecerá la carpeta "Entregas proyecto final · Claude para Usuarios". Ahí llegarán los archivos.
+
+
+PASO 2 · SUBIR A GITHUB (5 min)
+-------------------------------
+1. Entra a https://github.com/sergiolo001/curso-claude-usuarios
+2. Haz clic en "Add file" (arriba, a la derecha) > "Upload files".
+3. Abre la carpeta subir-a-github. Selecciona TODO lo que hay DENTRO (Ctrl+A):
+   index.html y las carpetas assets, kits y proyecto. Arrástralo al recuadro de GitHub.
+   Importante: arrastra el contenido, no la carpeta subir-a-github.
+4. Espera la lista de archivos (deben ser 10: index.html, config-sesion3.js, 6 archivos de kits, kits/index.html y proyecto/index.html).
+   Es normal que index.html reemplace al anterior. Lo demás (sesiones 1 y 2, config.js, logo, estilos) NO se borra.
+5. Haz clic en el botón verde "Commit changes" y espera 1 o 2 minutos.
+
+
+PASO 3 · PROBAR ANTES DE LA CLASE (5 min)
+-----------------------------------------
+1. Abre https://sergiolo001.github.io/curso-claude-usuarios/?preview=1 (Ctrl+F5 si no ves la Sesión 3).
+2. Entra a "Kits de respaldo por área" y descarga un archivo para confirmar que bajan.
+3. Entra a "Proyecto final · Entrega" con el nombre "Prueba". Sube tres archivos cualesquiera de prueba
+   (puedes usar los respaldos de las demos), completa los textos, marca las dos casillas y envía.
+4. Revisa:
+   - En Google Sheets, una pestaña nueva "proyecto" con tu fila y los enlaces a los archivos.
+   - En Google Drive, la carpeta "Entregas proyecto final · Claude para Usuarios" con los 3 archivos.
+5. Borra la fila de prueba y los 3 archivos de prueba de la carpeta.
+
+
+HORARIOS (hora de Bolivia, en assets/config-sesion3.js)
+------------------------------------------------------
+- Kits de respaldo: se abren el lunes 14 a las 18:30.
+- Proyecto final · Entrega: se abre el lunes 14 a las 20:30 y cierra el sábado 19 a las 23:59.
+
+
+CÓMO SE CALIFICA
+----------------
+- Pestaña "proyecto": la página registra nota 100 por entregar completo. Revisa los archivos (enlaces en la hoja) y
+  la declaración de diligencia, y ajusta la nota a mano. Es el 20 % del proyecto final de la propuesta.
+- Si alguien envía dos veces, vale la última entrega (la fila más abajo).
+- Límite por archivo: 8 MB. Si alguien no puede subir una presentación pesada, que la guarde como PDF.
