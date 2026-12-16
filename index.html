@@ -20,6 +20,10 @@
   </section>
 
   <section>
+    <div class="card clay" id="descargas"></div>
+  </section>
+
+  <section>
     <h2>Sesión 4 · Miércoles 16 de diciembre</h2>
     <p class="muted" style="margin-top:0">Conectores, plugins y casos reales</p>
     <div class="grid" id="s4"></div>
@@ -85,6 +89,11 @@
         ${e.abierta ? `<a class="btn" href="${a.href}${q}">Entrar</a>` : ''}</div>`;
     }).join('');
   }
+  const dl = CURSO.descargas;
+  document.getElementById('descargas').innerHTML = `<div class="row" style="justify-content:space-between"><span class="kicker" style="margin:0;color:var(--cream)">Descargas</span>${dl ? '<span class="tag open">Disponible</span>' : '<span class="tag lock">Próximamente</span>'}</div>
+    <h3 style="margin-top:10px">Presentaciones y materiales del curso</h3>
+    <p style="margin-top:0">Las 4 presentaciones en PDF y los materiales de práctica, en una carpeta de Google Drive.</p>
+    ${dl ? `<a class="btn" style="background:var(--ink)" href="${dl}" target="_blank" rel="noopener">Abrir carpeta de descargas</a>` : ''}`;
   document.getElementById('s4').innerHTML = tarjetas(S4);
   document.getElementById('s3').innerHTML = tarjetas(S3);
   document.getElementById('s2').innerHTML = tarjetas(S2);
