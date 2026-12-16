@@ -16,6 +16,16 @@
   </section>
 
   <section>
+    <div data-contador="proyecto" data-fecha="martes 22 de diciembre" data-link="proyecto/"></div>
+  </section>
+
+  <section>
+    <h2>Sesión 4 · Miércoles 16 de diciembre</h2>
+    <p class="muted" style="margin-top:0">Conectores, plugins y casos reales</p>
+    <div class="grid" id="s4"></div>
+  </section>
+
+  <section>
     <h2>Sesión 3 · Lunes 14 de diciembre</h2>
     <p class="muted" style="margin-top:0">Documentos, datos y entregables</p>
     <div class="grid" id="s3"></div>
@@ -33,7 +43,7 @@
     <div class="grid" id="s1"></div>
   </section>
 
-  <section>
+  <section id="prox-sec">
     <h2>Próximas sesiones</h2>
     <div class="grid" id="prox"></div>
   </section>
@@ -42,10 +52,15 @@
 <script src="assets/config.js"></script>
 <script src="assets/config-sesion2.js"></script>
 <script src="assets/config-sesion3.js"></script>
+<script src="assets/config-sesion4.js"></script>
 <script src="assets/common.js"></script>
+<script src="assets/contador.js"></script>
 <script>
+  const S4 = [
+    { id: 'prueba', href: 'prueba/', t: 'Prueba final', d: '12 situaciones de tu trabajo con todo lo que vimos en el curso. Cuenta el primer intento.', when: 'En clase · 20 % de la nota', dark: true },
+  ];
   const S3 = [
-    { id: 'proyecto', href: 'proyecto/', t: 'Proyecto final · Entrega', d: 'Sube tu documento, tu presentación y tu Excel, con tus prompts y tu declaración de diligencia. Cierra el sábado 19.', when: 'Proyecto final', dark: true },
+    { id: 'proyecto', href: 'proyecto/', t: 'Proyecto final · Entrega', d: 'Sube tu documento, tu presentación y tu Excel, con tus prompts y tu declaración de diligencia. Cierra el martes 22 de diciembre a las 23:59.', when: 'Proyecto final', dark: true },
     { id: 'kits', href: 'kits/', t: 'Kits de respaldo por área', d: '¿Tu caso no tiene material? Descarga el informe y la planilla ficticios de tu área.', when: 'Material', soft: true },
   ];
   const S2 = [
@@ -70,9 +85,11 @@
         ${e.abierta ? `<a class="btn" href="${a.href}${q}">Entrar</a>` : ''}</div>`;
     }).join('');
   }
+  document.getElementById('s4').innerHTML = tarjetas(S4);
   document.getElementById('s3').innerHTML = tarjetas(S3);
   document.getElementById('s2').innerHTML = tarjetas(S2);
   document.getElementById('s1').innerHTML = tarjetas(S1);
+  if (!CURSO.proximas.length) document.getElementById('prox-sec').classList.add('hidden');
   document.getElementById('prox').innerHTML = CURSO.proximas.map(p =>
     `<div class="card"><span class="tag lock">Próximamente</span><h3 style="margin-top:10px">Sesión ${p.sesion}</h3><p style="margin:0">${p.fecha}<br><span class="muted">${p.titulo}</span></p></div>`).join('');
 </script>

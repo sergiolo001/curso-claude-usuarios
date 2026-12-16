@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prueba final</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .rev { background: var(--white); border-radius: 10px; padding: 14px 16px; margin-top: 12px; }
+  .rev .q { font-weight: bold; margin: 0 0 6px; }
+  .rev .ans { margin: 4px 0; font-size: 15px; }
+  .rev.ok { border-left: 5px solid var(--ok); }
+  .rev.bad { border-left: 5px solid var(--bad); }
+  .stats { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); margin: 16px 0; }
+  .stat { background: #2B2A28; border-radius: 10px; padding: 14px; }
+  .stat .v { font-family: var(--serif); font-size: 34px; color: var(--clay); line-height: 1.1; }
+  .nav { display: flex; justify-content: space-between; gap: 12px; margin-top: 18px; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><img src="../assets/logo.png" alt="iQuattro Capacitación"><a class="back" href="../">← Volver al curso</a></div></header>
+<main class="wrap">
+  <section>
+    <div class="kicker">Sesión 4 · Prueba final</div>
+    <h1>Prueba final</h1>
+    <p class="lead">12 situaciones de tu trabajo con todo lo que vimos en el curso. Elige la mejor opción. Al final verás tu nota y la explicación de cada pregunta.</p>
+    <div class="notice"><b>Importante:</b> cuenta tu <b>primer intento</b>. Puedes cambiar tus respuestas antes de enviar, pero una vez enviada la prueba queda registrada.</div>
+  </section>
+  <section id="app"></section>
+</main>
+<script src="../assets/config.js"></script>
+<script src="../assets/config-sesion2.js"></script>
+<script src="../assets/config-sesion3.js"></script>
+<script src="../assets/config-sesion4.js"></script>
+<script src="../assets/common.js"></script>
+<script>
+const PREGUNTAS = [
+  { t: 'Sesión 1 · Datos', q: 'Quieres que Claude detecte pagos duplicados en una planilla de proveedores que incluye NIT, montos y números de cuenta bancaria. ¿Qué haces?',
+    o: ['La subo completa: sin las cuentas no podrá encontrar los duplicados.', 'Quito o reemplazo por códigos las cuentas bancarias y luego la subo.', 'La subo y le pido a Claude que no guarde los datos bancarios.', 'No uso Claude: con datos de proveedores nunca se puede.'],
+    a: 1, e: 'Las cuentas bancarias son información roja del semáforo. Para encontrar duplicados basta con proveedor, NIT, n.º de factura y monto: anonimiza lo sensible y sigues aprovechando a Claude. Pedirle que "no guarde" no reemplaza tu cuidado.' },
+  { t: 'Sesión 1 · Verificar', q: 'Claude te responde que, según "el artículo 44 de la Ley General del Trabajo", un trabajador tiene derecho a cierta cantidad de días de vacaciones. ¿Qué haces?',
+    o: ['Lo uso: si cita el artículo, es porque lo sacó de la ley.', 'Le pregunto "¿estás seguro?" y, si lo confirma, lo uso.', 'Verifico el artículo y el dato en la norma oficial antes de usarlo.', 'Lo descarto: Claude siempre inventa las leyes.'],
+    a: 2, e: 'Números de artículos, cifras y fechas son donde más aparecen las alucinaciones, y preguntarle "¿estás seguro?" no es una verificación. Tampoco es cierto que siempre invente: muchas veces acierta. La regla es D3, Discernimiento: verificas en la fuente.' },
+  { t: 'Sesión 2 · Prompting', q: '¿Cuál de estos prompts tiene más probabilidad de darte un buen resultado al primer intento?',
+    o: ['"Hazme un comunicado sobre vacaciones."', '"Escribe un comunicado bueno, profesional y claro sobre vacaciones, por favor."', '"Eres experto en comunicación. Comunicado de vacaciones. Rápido."', '"Soy analista de Talento. Redacta un comunicado de media página para todo el personal sobre el nuevo plazo de 10 días para pedir vacaciones, en tono cordial, con 3 puntos clave y sin datos inventados."'],
+    a: 3, e: 'El buen prompt dice quién eres, para quién es, qué necesitas, en qué formato, con qué tono y qué reglas seguir. Adjetivos como "bueno" o "profesional" no le dan a Claude la información que necesita.' },
+  { t: 'Sesión 2 · Proyectos', q: 'Cada mes preparas el mismo informe con la misma estructura, el mismo tono y los mismos documentos de referencia. ¿Qué te conviene?',
+    o: ['Crear un Proyecto con las instrucciones y los documentos de referencia.', 'Escribir el prompt completo cada mes en un chat nuevo.', 'Usar siempre el mismo chat durante todo el año.', 'Pedirle a Claude que lo recuerde y confiar en que lo hará.'],
+    a: 0, e: 'Un Proyecto guarda las instrucciones y los documentos para que cada chat dentro de él empiece con ese contexto. Un único chat eterno se vuelve largo y consume más límite de uso, y repetir el prompt cada mes es trabajo innecesario.' },
+  { t: 'Sesión 2 · Personalización', q: 'Quieres que Claude te responda siempre en español neutro, con lenguaje simple y sin rodeos, en cualquier chat. ¿Dónde lo configuras?',
+    o: ['En las instrucciones de cada Proyecto, uno por uno.', 'En tus preferencias personales, dentro de la configuración de tu perfil.', 'Al inicio de cada conversación nueva.', 'No se puede: Claude responde siempre igual.'],
+    a: 1, e: 'Las preferencias personales se aplican a todas tus conversaciones. Las instrucciones de un Proyecto son para el trabajo de ese Proyecto en particular.' },
+  { t: 'Sesión 3 · Modelos', q: 'Necesitas ordenar por ciudad una lista de 80 proveedores y marcar los que no tienen NIT. Es una tarea simple y quieres rapidez. ¿Qué modelo eliges?',
+    o: ['Opus con esfuerzo máximo, para estar seguro.', 'Fable, porque es el nivel más alto.', 'Haiku: es el más rápido y suele bastar para tareas simples.', 'Da igual: todos los modelos tardan lo mismo.'],
+    a: 2, e: 'Anthropic lo resume así: un modelo más capaz da mejores resultados; uno menos capaz responde más rápido. Para tareas simples y repetitivas, Haiku suele bastar. Además, Opus y Fable no están en el plan gratuito.' },
+  { t: 'Sesión 3 · Documentos', q: 'Claude extrajo los datos de 20 facturas a una tabla con un total general. ¿Cuál es la mejor forma de confiar en el resultado?',
+    o: ['Confiar: Claude lee muy bien los PDF.', 'Pedirle que audite que cada factura sume su total y que las fechas sean válidas, y cuadrar el total en Excel.', 'Volver a pedirle la misma tabla y ver si sale igual.', 'Pedirle que diga si está seguro del total.'],
+    a: 1, e: 'Claude revisa lo que le pides revisar. Pedirle una auditoría concreta, cuadrar los totales y revisar una muestra de originales es cómo conviertes su trabajo en algo que puedes firmar.' },
+  { t: 'Sesión 3 · Búsqueda web', q: 'Para una presentación a gerencia, Claude buscó en la web un dato sobre inclusión financiera en Bolivia. ¿Qué haces antes de usarlo?',
+    o: ['Lo uso: si lo buscó en internet, es real.', 'Lo redondeo para que no se note si está mal.', 'Le pido que lo busque otra vez y comparo.', 'Abro la fuente que citó y confirmo el dato, idealmente en una fuente oficial.'],
+    a: 3, e: 'Un dato sin fuente verificada no va a una presentación. Abre la fuente y prefiere las oficiales (ASFI, INE, Banco Central, ministerios).' },
+  { t: 'Sesión 4 · Conectores', q: '¿Qué hace un conector en Claude?',
+    o: ['Le da permiso a Claude para consultar o trabajar en una aplicación tuya, como Google Drive.', 'Hace que Claude responda más rápido.', 'Cambia el modelo de Claude por uno más potente.', 'Guarda tus chats en tu computadora.'],
+    a: 0, e: 'Un conector permite que Claude acceda a una app (Drive, Gmail, Calendar, etc.) con los permisos que tú le das. Detrás está MCP, el estándar que funciona como un "USB-C" para conectar aplicaciones.' },
+  { t: 'Sesión 4 · Plugins', q: '¿Qué es un plugin en Claude?',
+    o: ['Una extensión del navegador para usar Claude en otras páginas.', 'Un plan de pago con más límite de uso.', 'Un paquete de skills, comandos y conectores que convierte a Claude en especialista de un área.', 'Un modelo nuevo, más rápido que Sonnet.'],
+    a: 2, e: 'Un plugin junta skills (conocimiento y métodos), comandos (atajos con "/") y, opcionalmente, conectores. Se instalan desde la página Plugins y están disponibles en todos los planes.' },
+  { t: 'Sesión 4 · Diligencia', q: 'Encuentras un plugin de la Comunidad que promete automatizar tus reportes y pide acceso a tu correo. ¿Qué haces?',
+    o: ['Lo instalo: si está en el catálogo, es seguro.', 'Reviso quién lo publica y qué permisos pide, y lo consulto si va a tocar información de la institución.', 'Lo instalo y, si algo sale mal, lo desinstalo.', 'Le pido a Claude que me diga si el plugin es seguro y hago lo que diga.'],
+    a: 1, e: 'Los plugins de la Comunidad los hacen terceros. Antes de darle acceso a tu correo revisas quién lo publica y qué permisos pide (D4, Diligencia), y respetas las reglas de tu institución.' },
+  { t: 'Sesión 4 · Planes', q: 'Una institución quiere que todo su equipo use Claude con facturación única, administración central y que sus datos no se usen para entrenar por defecto. ¿Qué plan cumple eso?',
+    o: ['Free: alcanza si cada uno crea su cuenta.', 'Pro: cada persona paga su propia cuenta.', 'Max: es el que tiene más uso.', 'Team (o Enterprise para 20 personas o más).'],
+    a: 3, e: 'Team ofrece una factura, un administrador y datos que no se usan para entrenar por defecto. Enterprise agrega auditoría, roles y retención a medida, desde 20 personas. Pro y Max son cuentas individuales.' },
+];
+
+const app = document.getElementById('app');
+const est = UTIL.estado('prueba');
+if (!est.abierta) UTIL.bloqueo(app, est); else UTIL.identidad(app, inicio);
+
+function inicio(al) {
+  const previo = UTIL.store.get('prueba_resultado');
+  if (previo && previo.nombre === al.nombre) {
+    app.innerHTML = `<div class="card dark"><div class="kicker" style="color:var(--clay)">Ya enviaste tu prueba</div>
+      <div class="big">${previo.aciertos}/${previo.total}</div><p>Tu nota registrada: <b>${previo.nota} de 100</b> (primer intento).</p>
+      <p style="color:#CFC5B5">Puedes volver a hacerla para practicar, pero la nota que cuenta es la del primer intento.</p>
+      <div class="row"><button class="btn" id="otra">Practicar otra vez</button><a class="btn ghost" style="color:var(--cream);border-color:var(--cream)" href="../${UTIL.preview ? '?preview=1' : ''}">Volver al curso</a></div></div>`;
+    app.querySelector('#otra').onclick = () => prueba(al, (previo.intento || 1) + 1);
+  } else prueba(al, 1);
+}
+
+function prueba(al, intento) {
+  let i = 0; const sel = new Array(PREGUNTAS.length).fill(null); const t0 = Date.now();
+  render();
+  function render() {
+    const p = PREGUNTAS[i]; const resp = sel.filter(x => x !== null).length;
+    app.innerHTML = `<div class="card">
+      <div class="row" style="justify-content:space-between"><span class="kicker" style="margin:0">Pregunta ${i + 1} de ${PREGUNTAS.length} · ${p.t}</span><span class="muted">${UTIL.esc(al.nombre)}${intento > 1 ? ' · práctica' : ''}</span></div>
+      <div class="progress"><div style="width:${(resp / PREGUNTAS.length) * 100}%"></div></div>
+      <h3>${p.q}</h3>
+      <div class="options">${p.o.map((o, k) => `<button class="opt ${sel[i] === k ? 'sel' : ''}" data-k="${k}"><b>${'ABCD'[k]}.</b> <span>${o}</span></button>`).join('')}</div>
+      <div class="nav">
+        <button class="btn ghost" id="prev" ${i === 0 ? 'disabled' : ''}>Anterior</button>
+        ${i < PREGUNTAS.length - 1 ? `<button class="btn" id="next" ${sel[i] === null ? 'disabled' : ''}>Siguiente</button>`
+          : `<button class="btn" id="send" ${resp < PREGUNTAS.length ? 'disabled' : ''}>Enviar prueba</button>`}
+      </div>
+      ${i === PREGUNTAS.length - 1 && resp < PREGUNTAS.length ? `<p class="muted" style="margin-bottom:0">Te faltan ${PREGUNTAS.length - resp} pregunta(s) por responder: vuelve con "Anterior".</p>` : ''}
+    </div>`;
+    app.querySelectorAll('.opt').forEach(b => b.onclick = () => { sel[i] = +b.dataset.k; render(); });
+    app.querySelector('#prev').onclick = () => { if (i > 0) { i--; render(); } };
+    const nx = app.querySelector('#next'); if (nx) nx.onclick = () => { i++; render(); };
+    const sd = app.querySelector('#send'); if (sd) sd.onclick = () => { if (confirmar()) fin(); };
+  }
+  function confirmar() {
+    const box = app.querySelector('.nav');
+    if (box.dataset.c === '1') return true;
+    box.dataset.c = '1';
+    box.insertAdjacentHTML('afterend', '<div class="feedback bad"><b>¿Enviar ahora?</b> Después de enviar ya no podrás cambiar tus respuestas. Pulsa "Enviar prueba" otra vez para confirmar.</div>');
+    return false;
+  }
+  async function fin() {
+    let aciertos = 0;
+    const det = PREGUNTAS.map((p, k) => { const ok = sel[k] === p.a; if (ok) aciertos++; return 'P' + (k + 1) + ':' + 'ABCD'[sel[k]] + (ok ? '✓' : '✗'); });
+    const nota = Math.round((aciertos / PREGUNTAS.length) * 100);
+    if (intento === 1) UTIL.store.set('prueba_resultado', { nombre: al.nombre, aciertos, total: PREGUNTAS.length, nota, intento: 1 });
+    else { const pr = UTIL.store.get('prueba_resultado') || {}; pr.intento = intento; UTIL.store.set('prueba_resultado', pr); }
+    app.innerHTML = `<div class="card dark"><div class="kicker" style="color:var(--clay)">${intento === 1 ? 'Tu resultado' : 'Resultado de tu práctica'}</div>
+      <div class="big">${aciertos}/${PREGUNTAS.length}</div><p>${intento === 1 ? 'Nota de la prueba final' : 'Puntaje de práctica (no cambia tu nota)'}: <b>${nota} de 100</b></p>
+      <div class="stats" id="stats"></div>
+      <p id="envio" class="muted" style="color:#CFC5B5">Registrando tu resultado…</p></div>
+      <h2 style="margin-top:28px">Revisa cada pregunta</h2>
+      ${PREGUNTAS.map((p, k) => { const ok = sel[k] === p.a; return `<div class="rev ${ok ? 'ok' : 'bad'}">
+        <p class="q">${k + 1}. ${p.q}</p>
+        <p class="ans">${ok ? '✓' : '✗'} Tu respuesta: ${p.o[sel[k]]}</p>
+        ${ok ? '' : `<p class="ans"><b>Respuesta correcta:</b> ${p.o[p.a]}</p>`}
+        <p class="ans muted">${p.e}</p></div>`; }).join('')}
+      <div style="margin-top:20px"><a class="btn" href="../${UTIL.preview ? '?preview=1' : ''}">Volver al curso</a></div>`;
+    window.scrollTo(0, 0);
+    const r = await UTIL.enviar('prueba', { nombre: al.nombre, cargo: al.cargo, intento, aciertos, total: PREGUNTAS.length, nota, puntaje: intento === 1 ? nota : '', respuestas: det.join(' '), segundos: Math.round((Date.now() - t0) / 1000) });
+    app.querySelector('#envio').textContent = r.ok ? (intento === 1 ? 'Tu nota quedó registrada.' : 'Tu práctica quedó registrada (no reemplaza tu nota).')
+      : 'Muestra esta pantalla al instructor: tu nota no se pudo registrar automáticamente.';
+    const data = await UTIL.ranking('prueba');
+    const st = app.querySelector('#stats');
+    if (data && data.length) {
+      const notas = data.map(d => Number(d.puntaje) || 0).filter(n => n > 0);
+      if (notas.length) {
+        const prom = Math.round(notas.reduce((a, b) => a + b, 0) / notas.length);
+        st.innerHTML = `<div class="stat"><div class="v">${prom}</div><div>promedio del grupo hasta ahora</div></div>
+          <div class="stat"><div class="v">${notas.length}</div><div>personas ya rindieron la prueba</div></div>`;
+      }
+    }
+  }
+}
+</script>
+</body>
+</html>
