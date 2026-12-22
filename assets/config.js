@@ -8,9 +8,9 @@ window.CURSO = {
 
   // Horarios de Bolivia (UTC-4). Formato: AAAA-MM-DDTHH:MM:SS-04:00
   actividades: {
-    cuestionario: { abre: '2026-12-07T18:30:00-04:00', cierra: null },
-    alucinacion:  { abre: '2026-12-07T18:30:00-04:00', cierra: null },
-    diagnostico:  { abre: '2026-12-07T20:30:00-04:00', cierra: '2026-12-09T18:30:00-04:00' },
+    cuestionario: { abre: '2026-12-07T18:30:00-04:00', cierra: '2026-12-22T23:59:00-04:00' },
+    alucinacion:  { abre: '2026-12-07T18:30:00-04:00', cierra: '2026-12-22T23:59:00-04:00' },
+    diagnostico:  { abre: '2026-12-07T20:30:00-04:00', cierra: '2026-12-22T23:59:00-04:00' },
   },
 
   // Sesiones futuras (se muestran con candado en la página principal)

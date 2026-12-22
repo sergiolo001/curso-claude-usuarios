@@ -5,9 +5,9 @@
 (function () {
   const C = window.CURSO;
   Object.assign(C.actividades, {
-    // Prueba final: se habilita en clase y cierra el mismo miércoles a las 23:59.
+    // Último día: todas las actividades con nota cierran el martes 22/12 a las 23:59.
     // Si quieres darle más plazo a quien falte, cambia la fecha de "cierra".
-    prueba: { abre: '2026-12-16T20:30:00-04:00', cierra: '2026-12-16T23:59:00-04:00' },
+    prueba: { abre: '2026-12-16T20:30:00-04:00', cierra: '2026-12-22T23:59:00-04:00' },
   });
   C.proximas = []; // ya no quedan sesiones
 

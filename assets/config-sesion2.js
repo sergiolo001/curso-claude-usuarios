@@ -4,10 +4,10 @@
 (function () {
   const C = window.CURSO;
   Object.assign(C.actividades, {
-    prompts:       { abre: '2026-12-09T18:30:00-04:00', cierra: null },
-    correo:        { abre: '2026-12-09T18:30:00-04:00', cierra: null },
+    prompts:       { abre: '2026-12-09T18:30:00-04:00', cierra: '2026-12-22T23:59:00-04:00' },
+    correo:        { abre: '2026-12-09T18:30:00-04:00', cierra: '2026-12-22T23:59:00-04:00' },
     recursos:      { abre: null, cierra: null },
-    personalizado: { abre: '2026-12-09T20:30:00-04:00', cierra: '2026-12-14T18:30:00-04:00' },
+    personalizado: { abre: '2026-12-09T20:30:00-04:00', cierra: '2026-12-22T23:59:00-04:00' },
   });
   // Área de Marketing en la lista de cargos (antes de "Otro")
   if (C.cargos.indexOf('Área de Marketing') === -1) {
@@ -15,7 +15,7 @@
     C.cargos.splice(i < 0 ? C.cargos.length : i, 0, 'Área de Marketing');
   }
   // El diagnóstico queda abierto hasta la sesión 3
-  C.actividades.diagnostico.cierra = '2026-12-14T18:30:00-04:00';
+  C.actividades.diagnostico.cierra = '2026-12-22T23:59:00-04:00';
   C.proximas = [
     { sesion: 3, fecha: 'Lunes 14 de diciembre', titulo: 'Documentos, datos y entregables' },
     { sesion: 4, fecha: 'Miércoles 16 de diciembre', titulo: 'Conectores, panorama y cierre' },
