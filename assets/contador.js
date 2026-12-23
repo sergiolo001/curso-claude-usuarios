@@ -28,6 +28,8 @@
     if (!a.cierra) return;
     const fin = Date.parse(a.cierra);
     const fecha = el.dataset.fecha || '';
+    const hm = String(a.cierra).slice(11, 16);
+    const hora = hm === '12:00' ? '12:00 del mediodía' : hm;
     const link = el.dataset.link;
     const q = (typeof UTIL !== 'undefined' && UTIL.preview) ? '?preview=1' : '';
     const titulo = el.dataset.titulo || 'Proyecto final';
@@ -36,13 +38,13 @@
     el.innerHTML = `<div class="cd${el.dataset.grande ? ' big' : ''}"><div class="cd-k">${titulo}</div>
       <div class="cd-t">${subt}</div>
       <div class="cd-n"><div><b data-u="d">0</b><span>días</span></div><div><b data-u="h">00</b><span>horas</span></div><div><b data-u="m">00</b><span>minutos</span></div><div><b data-u="s">00</b><span>segundos</span></div></div>
-      <p class="cd-f">${el.dataset.pie || `Cierra el ${fecha} a las 23:59 (hora de Bolivia).`}</p>
+      <p class="cd-f">${el.dataset.pie || `Cierra el ${fecha} a las ${hora} (hora de Bolivia).`}</p>
       ${link ? `<a class="btn" href="${link}${q}">${boton}</a>` : ''}</div>`;
     const box = el.querySelector('.cd');
     function tick() {
       let r = Math.max(0, fin - Date.now());
       if (r === 0) {
-        box.innerHTML = `<div class="cd-k">${titulo}</div><div class="cd-t">Plazo cerrado</div><p class="cd-f">El plazo terminó el ${fecha} a las 23:59.</p>`;
+        box.innerHTML = `<div class="cd-k">${titulo}</div><div class="cd-t">Plazo cerrado</div><p class="cd-f">El plazo terminó el ${fecha} a las ${hora}.</p>`;
         clearInterval(iv); return;
       }
       const d = Math.floor(r / 864e5); r -= d * 864e5;
